@@ -15,10 +15,10 @@ def check(condition, message):
 
 with tempfile.TemporaryDirectory() as tmp:
     base = Path(tmp).resolve()
-    project, home = base / "pilot", base / "home"
+    project, home = base / "pilot", base / ".codex"
     home.mkdir()
     project.mkdir()
-    env = dict(os.environ, CODEX_HOME=str(home))
+    env = dict(os.environ, HOME=str(base), CODEX_HOME=str(home))
     subprocess.run(["git", "init", "-q"], cwd=project, check=True)
     subprocess.run([ROOT / "scripts/install.sh", project, "--profile", "pozitif-os", "--apply"],
                    stdout=subprocess.DEVNULL, check=True, env=env)
@@ -49,3 +49,21 @@ with tempfile.TemporaryDirectory() as tmp:
     diagnostics = parse()
     check(all(a.name in diagnostics for a in agents), "CLI tüm deneme hatalarını bildirmedi")
     print("Örnek ayar ve altı ajan kabul edildi. Altı bozuk deneme kopyası da saptandı.")
+
+
+    # A different directory without project-scoped CAF files must see the user layer.
+    project = base / "empty"
+    project.mkdir()
+    subprocess.run([ROOT / "scripts/global.sh", "--apply"], stdout=subprocess.DEVNULL,
+                   check=True, env=env)
+    prompt = codex("debug", "prompt-input").stdout
+    check("personal development defaults" in prompt, "Kişisel talimat bulunamadı")
+    check(all(s.name in prompt for s in skills), "Kişisel beceri bulunamadı")
+    agents = list((home / "agents").glob("*.toml"))
+    logs = parse()
+    check(len(agents) == 6 and not any(a.name in logs for a in agents), "Kişisel ajan hatası")
+    for agent in agents:
+        agent.write_text("invalid")
+    diagnostics = parse()
+    check(all(a.name in diagnostics for a in agents), "Kişisel ajan taraması doğrulanamadı")
+    print("Proje dışında kişisel talimat, yedi beceri ve altı ajan doğrulandı.")

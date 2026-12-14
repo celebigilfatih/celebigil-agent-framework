@@ -1,6 +1,6 @@
 # Codex ile uyumluluk
 
-14 Aralık 2026 tarihinde incelenen resmî OpenAI belgeleri ve CAF 1.0.0 kararları aşağıdadır.
+14 Aralık 2026 tarihinde incelenen resmî OpenAI belgeleri ve CAF 1.1.0 kararları aşağıdadır.
 
 | Belge | CAF kararı |
 | --- | --- |
@@ -9,6 +9,12 @@
 | [Beceriler ve yerel keşif](https://learn.chatgpt.com/docs/build-skills) | Her beceri `.agents/skills/caf-*/SKILL.md` içinde ad ve kapsam açıklaması taşır. Türkçe görünen ad ve örnek talep `agents/openai.yaml` içindedir. |
 | [Proje yapılandırması ve güven](https://learn.chatgpt.com/docs/config-file/config-basic) | Kurulum güven ayarı eklemez. Projeyi inceleyin ve yalnızca güvendiğiniz projelerde yerel yapılandırmayı etkinleştirin. |
 | [Yapılandırma başvurusu](https://learn.chatgpt.com/docs/config-file/config-reference) | İsteğe bağlı eşzamanlılık örneği ayrı tutulur. Kullanıcı ayarlarına veya proje yapılandırmasına yazılmaz. |
+
+## Kişisel katman
+
+[Codex modelleri](https://learn.chatgpt.com/docs/models) sayfasındaki GPT-6.3 Astra tanımlayıcısı `gpt-6.3-astra` şeklindedir. Modelin kullanılabilirliği hesaba ve istemciye bağlıdır. CAF mevcut seçime dokunmaz. Bir projede veya oturumda ayrıca seçilen model global varsayılandan farklı olabilir.
+
+[Kişisel ajanlar](https://learn.chatgpt.com/docs/agent-configuration/subagents) için `~/.codex/agents/`, [kişisel beceriler](https://learn.chatgpt.com/docs/build-skills) için `~/.agents/skills/` kullanılır. Global kurulum [kişisel talimatlara](https://learn.chatgpt.com/docs/agent-configuration/agents-md) tek bölüm ekler. Proje profili global olarak seçilmez. [Kurulum, yedek ve geri alma adımları](../README.md) CAF kökünden çalıştırılır.
 
 ## Uygulama sınırları
 

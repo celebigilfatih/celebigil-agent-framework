@@ -1,4 +1,13 @@
-# CAF 1.0.0 doğrulama raporu
+# CAF 1.1.0 doğrulama raporu
+
+14 Aralık 2026 · macOS · CAF-002
+
+- 21 test geçti. Beş yeni test kişisel kurulum ve geri dönüşü, sonradan değişen ayarların korunmasını, etkin talimat önceliğini, bozuk yedeği, dosya çakışmasını ve yedekleme hatasını kapsar.
+- Codex CLI 0.147.0 geçici kullanıcı dizininde altı kişisel ajanı, yedi beceriyi ve talimatı yükledi. Deneme ajanları bozularak altı dosyanın da tarandığı doğrulandı.
+- Gerçek kullanıcı dizinindeki kurulum sonrasında boş bir çalışma dizininde kişisel talimatlar ile yedi beceri görüldü. Önceki talimat metni korundu. Yapılandırma dosyası yedekle birebir aynı kaldı. Değişikliksiz ikinci önizleme kurulu dosyaları ve yedeği doğruladı.
+- Bu kontroller model çağrısı yapmaz. Gerçek görevlerde alt ajan performansı, Linux ve uzak CI bu aşamada sınanmadı.
+
+## CAF 1.0.0 doğrulama raporu
 
 14 Aralık 2026 · macOS · Yerel test projesi
 
@@ -11,13 +20,13 @@
 | Python 3.12 | Aynı 16 testin tamamı geçti. |
 | Codex CLI 0.147.0 | Geçici Pozitif OS kurulumunda talimat bölümü ve yedi beceri model bağlamında görüldü. Altı ajan ve örnek ayar yüklenirken tanım hatası alınmadı. Kasıtlı bozulan altı geçici ajan kopyasının her biri CLI tarafından bildirildi. |
 
-## Testlerin kapsamı
+### Testlerin kapsamı
 
 `./scripts/validate.sh` ile önizleme, ilk kurulum, değişikliksiz eşitleme, önceki sürümden yükseltme, yedi profil arasında geçiş, yedekleme, yerel düzenlemeleri koruma ve yazma hatasından geri dönüş sınandı. Çakışan adlar, devre dışı özellikler, sembolik bağlantılar, bozuk üstveri, etkin talimat değişikliği ve sürüm düşürme girişimleri de kontrol edildi.
 
 `python3 tests/codex_smoke.py` izole bir Codex ana dizini kullanır. Test CLI'ın deneysel hata ayıklama ve uygulama sunucusu komutlarına bağlıdır. Model görevi başlatmaz. Kullanıcının güven veya bağlantı ayarlarını değiştirmez.
 
-## Açık doğrulamalar
+### Açık doğrulamalar
 
 - Docker servisi çalışmadığı için Linux üzerinde yerel test yürütülmedi. GitHub Actions dosyası macOS ve Linux için Python 3.11 ve 3.14 çalıştırmalarını tanımlıyor. Uzak CI çalıştırılmadı.
 - [Yedi görev senaryosu](../evals/README.md) henüz modellerle karşılaştırmalı olarak yürütülmedi. Kalite, hız veya maliyet kazanımı ölçülmedi.

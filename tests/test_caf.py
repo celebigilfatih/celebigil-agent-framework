@@ -1,4 +1,6 @@
 """Integration tests use temporary projects only."""
+from contextlib import redirect_stdout
+from io import StringIO
 import importlib.util
 import json
 import os
@@ -221,5 +223,91 @@ class Distribution(unittest.TestCase):
                     caf.validate()
 
 
+class GlobalInstallation(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name).resolve()
+        self.codex = self.home / ".codex"
+        self.codex.mkdir()
+        self.cfg = self.codex / "config.toml"
+        self.cfg.write_bytes(b'model = "gpt-6.3-astra"\nmodel_reasoning_effort = "high"\n[mcp_servers.test]\ncommand = "example"\n')
+        self.guide = self.codex / "AGENTS.md"
+        self.guide.write_bytes(b"Disk and backup rules\r\n")
+        self.state = self.home / caf.PERSONAL_STATE
+
+    def run_global(self, *args, ok=True):
+        env = dict(os.environ, HOME=str(self.home), CODEX_HOME=str(self.codex), CAF_PYTHON=sys.executable)
+        result = subprocess.run([ROOT / "scripts/global.sh", *args], cwd=self.home,
+                                env=env, text=True, capture_output=True)
+        self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
+        return result.stdout
+
+    def test_global_roundtrip(self):
+        config = self.cfg.read_bytes()
+        guide = self.guide.read_bytes()
+        self.run_global()
+        self.assertEqual(len(list(self.home.rglob("*"))), 3)
+        self.run_global("--apply")
+        self.assertTrue(self.guide.read_bytes().startswith(guide))
+        self.assertEqual(self.cfg.read_bytes(), config)
+        manifest = json.loads(self.state.read_bytes())
+        backup = self.home / caf.BACKUPS / manifest["backup"]
+        self.assertEqual(backup.stat().st_mode & 0o777, 0o700)
+        self.assertEqual((backup / caf.CONFIG).stat().st_mode & 0o777, 0o600)
+        self.assertEqual((backup / caf.CONFIG).read_bytes(), config)
+        self.assertEqual((backup / ".codex/AGENTS.md").read_bytes(), guide)
+        self.assertEqual(len(manifest["files"]), 28)
+        self.assertIn("Değişiklik yok", self.run_global("--apply"))
+        self.assertEqual(len(list(backup.parent.iterdir())), 1)
+        self.cfg.write_bytes(config + b"# new setting\n")
+        self.run_global("--restore")
+        self.assertTrue(self.state.exists())
+        self.run_global("--restore", "--apply")
+        self.assertEqual(self.guide.read_bytes(), guide)
+        self.assertEqual(self.cfg.read_bytes(), config + b"# new setting\n")
+        self.assertFalse(self.state.exists())
+        self.assertFalse(any((self.home / f).exists() for f in manifest["files"]))
+
+    def test_global_override_and_local_edits(self):
+        override = self.codex / "AGENTS.override.md"
+        override.write_bytes(b"custom")
+        self.run_global("--apply")
+        self.assertIn(caf.START, override.read_bytes())
+        self.assertNotIn(caf.START, self.guide.read_bytes())
+        override.write_bytes(override.read_bytes() + b"local")
+        self.run_global("--restore", "--apply", ok=False)
+        self.assertTrue(override.read_bytes().endswith(b"local"))
+        agent = self.codex / "agents/caf_qa.toml"
+        agent.write_bytes(b"custom")
+        self.run_global("--apply", ok=False)
+        self.assertEqual(agent.read_bytes(), b"custom")
+
+    def test_global_backup_tampering(self):
+        self.run_global("--apply")
+        folder = self.home / caf.BACKUPS / json.loads(self.state.read_bytes())["backup"]
+        (folder / ".codex/AGENTS.md").write_bytes(b"changed")
+        self.run_global("--restore", "--apply", ok=False)
+        self.assertTrue(self.state.exists())
+        self.assertIn(caf.START, self.guide.read_bytes())
+
+    def test_global_conflict(self):
+        skill = self.home / ".agents/skills/caf-debug/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_bytes(b"existing")
+        self.run_global("--apply", ok=False)
+        self.assertEqual(skill.read_bytes(), b"existing")
+        self.assertFalse(self.state.exists())
+        self.assertFalse((self.home / caf.BACKUPS).exists())
+
+    def test_global_no_write_on_backup_failure(self):
+        with patch.object(caf, "snapshot", side_effect=OSError("simulated")), self.assertRaises(OSError):
+            caf.personal_install(self.home, "1.0.0", True, False)
+        self.assertFalse(self.state.exists())
+        self.assertNotIn(caf.START, self.guide.read_bytes())
+        self.assertFalse((self.home / ".agents").exists())
+
+
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    with redirect_stdout(StringIO()):
+        unittest.main(verbosity=2)

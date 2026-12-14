@@ -1,5 +1,6 @@
-"""Project-local CAF distribution and validation. Python 3.11+, standard library."""
+"""Project and personal CAF distribution. Python 3.11+, standard library."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -104,7 +105,7 @@ def validate():
     names = {"caf-" + w for w in WORKFLOWS}
     for name in sorted(names):
         validate_skill(name)
-    for rel in ["AGENTS.md", "templates/AGENTS.md",
+    for rel in ["AGENTS.md", "templates/AGENTS.md", "templates/GLOBAL.md",
                 *(f"profiles/{p}.md" for p in PROFILES),
                 *(f"standards/{g}.md" for g in GUIDES),
                 *(f"templates/{t}" for t in TEMPLATES)]:
@@ -168,13 +169,13 @@ def preflight(root, files):
                         f"Beceri adı çakışması {folder.name}")
 
 
-def instructions(root, previous):
+def instructions(root, previous, template="templates/AGENTS.md"):
     rel = "AGENTS.override.md" if read(root, "AGENTS.override.md") else "AGENTS.md"
     original = read(root, rel)
     data = original or b""
     data.decode("utf-8")
     nl = b"\r\n" if b"\r\n" in data else b"\n"
-    body = source("templates/AGENTS.md").strip().encode().replace(b"\n", nl)
+    body = source(template).strip().encode().replace(b"\n", nl)
     block = nl.join((START, body, END))
     if previous:
         require(previous["instructions"] == rel, "Etkin talimat dosyası değişmiş")
@@ -212,10 +213,10 @@ def atomic(path, data, mode):
             Path(tmp.name).unlink(missing_ok=True)
 
 
-def apply(root, changes):
+def apply(root, changes, *, personal=False):
     existing = {rel: (old, stat.S_IMODE((root / rel).stat().st_mode))
                 for rel, (old, _) in changes.items() if old is not None}
-    if existing:
+    if existing and not personal:
         base, ignore = check_backup(root)
         base.mkdir(parents=True, exist_ok=True, mode=0o700)
         if ignore is None:
@@ -228,7 +229,11 @@ def apply(root, changes):
     try:
         for rel, (old, new) in changes.items():
             require(read(root, rel) == old, f"İşlem sırasında değişti {rel}")
-            atomic(root / rel, new, existing[rel][1] if rel in existing else 0o644)
+            if new is None:
+                (root / rel).unlink()
+            else:
+                mode = existing[rel][1] if rel in existing else (0o600 if personal else 0o644)
+                atomic(root / rel, new, mode)
             written.append(rel)
             require(read(root, rel) == new, f"Yazma doğrulaması başarısız {rel}")
     except (Exception, KeyboardInterrupt):
@@ -304,10 +309,125 @@ def distribute(args, version):
         print("Önizleme tamamlandı. Yazmak için --apply ekleyin.")
 
 
+PERSONAL_STATE = ".codex/caf/manifest.json"
+BACKUPS = ".codex/caf-backups"
+CONFIG = ".codex/config.toml"
+
+
+def encoded_json(obj):
+    return (json.dumps(obj, sort_keys=True, indent=2) + "\n").encode()
+
+
+def snapshot(home, original):
+    """Write and verify the entire before-image before touching active files."""
+    base = checked(home, BACKUPS)
+    base.mkdir(mode=0o700, parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
+    folder = Path(tempfile.mkdtemp(dir=base, prefix=stamp))
+    index = {}
+    for rel, old in original.items():
+        index[rel] = digest(old) if old is not None else None
+        if old is not None:
+            atomic(folder / rel, old, 0o600)
+            require(read(folder, rel) == old, f"Yedek doğrulanamadı {rel}")
+    raw = encoded_json(index)
+    atomic(folder / "snapshot.json", raw, 0o600)
+    require(read(folder, "snapshot.json") == raw, "Yedek listesi doğrulanamadı")
+    print(f"Doğrulanmış özel yedek {folder}")
+    return folder.name, digest(raw)
+
+
+def previous_files(home, state, paths):
+    name = state["backup"]
+    require(re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[A-Za-z0-9_-]+", name), "Geçersiz yedek adı")
+    folder = checked(home, f"{BACKUPS}/{name}")
+    raw = read(folder, "snapshot.json")
+    require(raw and digest(raw) == state["snapshot_sha256"], "Yedek listesi değişmiş")
+    index = json.loads(raw)
+    require(set(index) == set(paths), "Yedek kapsamı değişmiş")
+    result = {}
+    for rel in paths:
+        data = read(folder, rel)
+        require((digest(data) if data is not None else None) == index[rel],
+                f"Yedek doğrulanamadı {rel}")
+        result[rel] = data
+    return result
+
+
+def personal_install(home, version, write, restore):
+    codex = checked(home, ".codex")
+    require(codex.is_dir() and home != ROOT, "Mevcut bir kişisel Codex dizini gerekiyor")
+    cfg_bytes = read(home, CONFIG)
+    cfg = toml(cfg_bytes or b"", CONFIG)
+    print(f"CAF {version} · {home} · model ayarı korunur")
+    files = {rel.replace(".caf/", ".codex/caf/", 1): data
+             for rel, data in payload("generic").items() if rel != ".caf/profile.md"}
+    raw = read(home, PERSONAL_STATE)
+    state = json.loads(raw) if raw is not None else None
+    if raw is not None:
+        require(isinstance(state, dict) and state.get("scope") == "user"
+                and set(state["files"]) == set(files), "Kişisel CAF manifesti uyumsuz")
+    else:
+        require(not restore, "Geri alınacak CAF kurulumu bulunamadı")
+    if not restore:
+        preflight(home, files)
+    guide, original, updated, block = instructions(codex, state, "templates/GLOBAL.md")
+    rel = f".codex/{guide}"
+    before = {p: read(home, p) for p in files}
+    for path, data in before.items():
+        if state:
+            require(data is not None and digest(data) == state["files"][path],
+                    f"Yönetilen dosya değişmiş {path}")
+        else:
+            require(data is None, f"Mevcut dosya korunuyor {path}")
+    before.update({rel: original, PERSONAL_STATE: raw, CONFIG: cfg_bytes})
+    checked(home, BACKUPS)
+    if restore:
+        require(digest(original) == state["guide_sha256"],
+                "Yerel talimatlar değişmiş. Önce yedekle karşılaştırın.")
+        desired = previous_files(home, state, before)
+        del desired[CONFIG]  # CAF never changes the model, permissions or MCP configuration.
+    else:
+        require(len(updated) <= cfg.get("project_doc_max_bytes", 32768),
+                "Talimat dosyası okuma sınırını aşıyor")
+        if state:
+            require(tuple(map(int, state["version"].split("."))) <= tuple(map(int, version.split("."))),
+                    "Sürüm düşürme desteklenmiyor")
+        desired = dict(files)
+        desired[rel] = updated
+        if state and state["version"] == version and all(before[p] == data for p, data in desired.items()):
+            previous_files(home, state, before)
+            print("Kurulum ve son yedek doğrulandı. Değişiklik yok.")
+            return
+    changes = {p: (before[p], data) for p, data in desired.items() if before[p] != data}
+    for p, (old, new) in changes.items():
+        print("-" if new is None else "+" if old is None else "~", p)
+    if not restore:
+        print("~" if state else "+", PERSONAL_STATE)
+    if not write:
+        print("Önizleme tamamlandı. Yazmak için --apply ekleyin.")
+        return
+    name, checksum = snapshot(home, before)
+    if not restore:
+        manifest = dict(scope="user", version=version, instructions=guide,
+                        block_sha256=block, guide_sha256=digest(updated),
+                        files={p: digest(data) for p, data in files.items()},
+                        backup=name, snapshot_sha256=checksum)
+        changes[PERSONAL_STATE] = (raw, encoded_json(manifest))
+    require(all(read(home, p) == data for p, data in before.items()), "Kurulum sırasında dosya değişti")
+    apply(home, changes, personal=True)
+    print(f"{len(changes)} dosya işlemi doğrulandı. config.toml korunuyor.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Celebigil Agent Framework")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("validate", help="Kaynakları ve dağıtım testlerini doğrula")
+    personal = commands.add_parser("global", help="Kişisel Codex kurulumunu yönet")
+    personal.add_argument("--restore", action="store_true", help="Son CAF kurulumunu geri al")
+    mode = personal.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true", help="Değişiklikleri uygula")
+    mode.add_argument("--dry-run", action="store_true", help="Yalnızca göster (varsayılan)")
     for op in ("install", "sync"):
         cmd = commands.add_parser(op)
         cmd.add_argument("target", type=Path, help="Mevcut proje kökü")
@@ -323,6 +443,11 @@ def main():
         print(f"CAF {version} · {len(ROLES)} ajan, {len(WORKFLOWS)} beceri, "
               f"{len(PROFILES)} profil ve senaryolar doğrulandı.", flush=True)
         subprocess.run([sys.executable, "-I", "-B", ROOT / "tests/test_caf.py"], check=True)
+    elif args.command == "global":
+        home = Path.home().resolve()
+        require(Path(os.environ.get("CODEX_HOME") or home / ".codex").resolve() == home / ".codex",
+                "Bu kurucu yalnızca standart ~/.codex dizinini destekliyor.")
+        personal_install(home, version, args.apply, args.restore)
     else:
         distribute(args, version)
 

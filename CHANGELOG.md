@@ -1,5 +1,11 @@
 # Sürüm geçmişi
 
+## 1.1.0 · 14 Aralık 2026
+
+- CAF-002 ile kişisel kurulum, güncelleme, önizleme ve son kurulumdan geri dönüş eklendi.
+- Mevcut yapılandırma değiştirilmeden yedeklenir. Dosyalar yazılmadan önce kopyalar doğrulanır.
+- Global kurulum için beş test ve proje dışı Codex CLI yükleme kontrolü eklendi.
+
 ## 1.0.0 · 14 Aralık 2026
 
 - Altı uzman ajan ve yedi beceri proje düzeyinde kullanıma hazırlandı.

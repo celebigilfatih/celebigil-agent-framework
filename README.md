@@ -1,6 +1,6 @@
 # Celebigil Agent Framework
 
-**CAF 1.0.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
+**CAF 1.1.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
 
 > $caf-ui-polish Medya kartlarındaki başlıkları hizala. PIDS bileşenlerini ve filtre davranışını koru. 375 ve 1440 piksel genişlikte uzun başlıklarla kontrol et.
 
@@ -15,6 +15,31 @@ macOS veya Linux üzerinde POSIX kabuğu ve Python 3.11+ yeterlidir. Üçüncü 
 ```sh
 ./scripts/validate.sh
 ```
+
+## Kişisel Codex kurulumu · CAF-002
+
+Bu Mac veya Linux hesabındaki projelerde aynı altı ajanı ve yedi beceriyi kullanmak için CAF kökünden çalıştırın. Kurucu standart `~/.codex` dizinini bekler. Önizleme dosya yazmaz.
+
+```sh
+./scripts/global.sh --dry-run
+./scripts/global.sh --apply
+./scripts/global.sh --dry-run
+```
+
+Son komut değişiklik kalmadığını bildirmelidir. Yeni bir Codex oturumunda `/skills` ile listeyi kontrol edin. Örneğin `$caf-release-review` ile mevcut sürümün kanıtlarını değerlendirebilirsiniz. Ajan ve beceri dosyaları kopyalanır. CAF kaynağı güncellendiğinde aynı komutları tekrarlayın.
+
+| Konum | İçerik |
+| --- | --- |
+| `~/.codex/AGENTS.md` | Mevcut metne eklenen [kişisel CAF bölümü](templates/GLOBAL.md). Dolu `AGENTS.override.md` varsa bölüm oraya eklenir. |
+| `~/.codex/agents/` | Altı `caf_*` ajanı |
+| `~/.agents/skills/` | Yedi `caf-*` becerisi |
+| `~/.codex/caf/` | Standartlar, şablonlar ve kurulumun SHA-256 özetlerini içeren manifest |
+| `~/.codex/caf-backups/` | İşlem öncesi mevcut dosyalar, etkin talimatlar ve varsa `config.toml` kopyası |
+
+- Kişisel kurulum model, düşünme düzeyi, güven, MCP veya izin ayarlarını değiştirmez. Ajanlar oturumun model seçimini devralır. GPT-6.3 Astra seçiliyse her ajana ayrı model yazmanız gerekmez.
+- Global kurulumla aynı becerileri her projeye tekrar kurmanız gerekmez. Projeye özgü yönergeleri proje kökündeki `AGENTS.md` içinde tutun. Gerekirse ilgili profili `.caf/profile.md` yoluna ekleyin. Tam proje kurulumu ekip paylaşımı içindir. İki katmanda aynı adlı beceriler seçicide iki kez görünebilir.
+- Her yazma işleminden önce sadece ilgili dosyalar kullanıcıya özel bir yedek dizinine alınır ve okunarak doğrulanır. Yedekler hassas ayarlar içerebilir. Depoya eklemeyin. Oturum geçmişi ve kimlik doğrulama dosyaları kapsam dışındadır.
+- Son kurulumu geri almak için önce `./scripts/global.sh --restore --dry-run` ile listeyi inceleyin. Geri alma kararı verdiğinizde `./scripts/global.sh --restore --apply` çalıştırın. Yalnızca CAF dosyaları ve etkin talimat dosyası önceki haline döner. Sonradan değişmiş talimatlar veya yönetilen dosyalar varsa otomatik geri alma durur. Yedekler saklanır. Kurucu ve geri alma aracı `config.toml` dosyasına yazmaz.
 
 ## Başka bir projeye kurulum
 
@@ -32,7 +57,7 @@ hedef="/tam/yol/pozitif-os"
 ./scripts/sync.sh "$hedef" --dry-run
 ```
 
-İkinci komuttan beklenen sonuç **Değişiklik yok.** Hedefte yeni bir Codex oturumu açarak profilin ve becerilerin görüldüğünü kontrol edin. CAF sistem genelinde kurulum yapmaz. Her proje kendi kopyasını kullanır.
+İkinci komuttan beklenen sonuç **Değişiklik yok.** Hedefte yeni bir Codex oturumu açarak profilin ve becerilerin görüldüğünü kontrol edin. Bu iki proje komutu yalnızca hedef dizini günceller. Her proje kendi kopyasını kullanır.
 
 ## Güncelleme ve geri dönüş
 
@@ -83,5 +108,5 @@ Her görev için bütün ajanları çalıştırmak gerekmez. Ajan sayısını ü
 - `./scripts/validate.sh` kaynakları ve geçici projelerde dağıtım davranışını sınar. [CI](.github/workflows/validate.yml) aynı komutu macOS ve Linux için tanımlar.
 - `python3 tests/codex_smoke.py` yerel Git ve Codex CLI ile isteğe bağlı yükleme kontrolü yapar. Geçici bir Codex ana dizini ve test projesi kullanır.
 - [Değerlendirme yöntemi](evals/README.md) yedi örnek görevle çıktı kalitesini ölçmek içindir.
-- [Doğrulama raporu](docs/validation.md) ve [sürüm geçmişi](CHANGELOG.md) ilk sürümün sınırlarını açıklar.
+- [Doğrulama raporu](docs/validation.md) ve [sürüm geçmişi](CHANGELOG.md) doğrulama kapsamını açıklar.
 # celebigil-agent-framework

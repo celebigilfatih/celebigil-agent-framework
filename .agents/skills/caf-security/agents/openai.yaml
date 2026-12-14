@@ -1,0 +1,4 @@
+interface:
+  display_name: "CAF · Güvenlik incelemesi"
+  short_description: "Erişim ve veri koruma kurallarını gözden geçir"
+  default_prompt: "$caf-security Bu değişikliği erişim kuralları ve veri mahremiyeti açısından salt okunur incele."

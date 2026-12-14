@@ -1,0 +1,4 @@
+interface:
+  display_name: "CAF · Özellik geliştirme"
+  short_description: "Yeni bir kullanıcı davranışı ekle ve test et"
+  default_prompt: "$caf-feature İstenen özelliği mevcut mimariye uygun geliştir ve kabul ölçütlerini test et."

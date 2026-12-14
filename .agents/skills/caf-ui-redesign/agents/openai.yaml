@@ -1,0 +1,4 @@
+interface:
+  display_name: "CAF · Arayüzü yeniden tasarla"
+  short_description: "Sayfa düzenini ve etkileşim akışını yenile"
+  default_prompt: "$caf-ui-redesign Bu sayfanın düzenini ana görevi öne çıkaracak şekilde yenile ve mevcut işlevleri doğrula."

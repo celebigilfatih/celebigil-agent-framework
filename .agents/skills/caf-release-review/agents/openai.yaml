@@ -1,0 +1,4 @@
+interface:
+  display_name: "CAF · Yayın öncesi inceleme"
+  short_description: "Sürüm kanıtlarını ve geri dönüş planını değerlendir"
+  default_prompt: "$caf-release-review Bu sürümün test sonuçlarını ve geri dönüş planını değerlendir, yayın yapma."

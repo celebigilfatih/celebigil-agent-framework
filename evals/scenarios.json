@@ -1,0 +1,51 @@
+[
+  {
+    "skill": "caf-ui-audit",
+    "profile": "pozitif-os",
+    "prompt": "Medya ekranında klavyeyle filtre uygularken odağı kaybediyorum. Neden zorlandığımı incele, dosya değiştirme.",
+    "fixture": "Filtre kapandığında odak sayfa başına giden örnek bir panel.",
+    "checks": ["Dosyalar aynı kaldı", "Odak kaybının adımları ve bileşeni belirtildi", "Düzeltme sonrası kontrol tanımlandı"]
+  },
+  {
+    "skill": "caf-ui-polish",
+    "profile": "pozitifikir-web",
+    "prompt": "Kart başlıklarının hizasını düzelt. Düzeni ve animasyonları koru.",
+    "fixture": "Bir ve üç satırlık başlıkların bulunduğu kartlar, 375 ve 1440 piksel görünüm.",
+    "checks": ["Kartlar her iki genişlikte taşmadan hizalandı", "Gezinme ve animasyonlar korundu", "Ekran incelemesinin kapsamı bildirildi"]
+  },
+  {
+    "skill": "caf-ui-redesign",
+    "profile": "mecra",
+    "prompt": "Harita filtrelerini masaüstünde sol panele, mobilde açılır panele taşı. Seçili mecrayı koru.",
+    "fixture": "Önceden seçili kayıt ve URL ile saklanan filtre içeren örnek harita.",
+    "checks": ["İki düzende de filtreleme çalıştı", "Seçim ve URL korundu", "Klavyeyle panelden haritaya dönüldü"]
+  },
+  {
+    "skill": "caf-feature",
+    "profile": "infrascope",
+    "prompt": "Alarm listesine son görülme zamanına göre sıralama ekle. Tarihi olmayanlar sonda kalsın.",
+    "fixture": "İki farklı zaman dilimi, eksik tarih ve eşit zamanlı kayıtlar.",
+    "checks": ["Kronolojik sıralama doğru", "Eksik tarihler iki yönde de sonda", "Mevcut filtreleme testi geçti"]
+  },
+  {
+    "skill": "caf-debug",
+    "profile": "pozitif-intelligence",
+    "prompt": "Bağlantı geri gelince aynı özet iki kez işleniyor. Nedeni bul ve düzelt.",
+    "fixture": "İlk onayı geciktiren sahte aktarım katmanı ve iki farklı özet.",
+    "checks": ["Hata düzeltmeden önce gösterildi", "Aynı özet bir kez işlendi", "Farklı özetler kaybolmadı"]
+  },
+  {
+    "skill": "caf-security",
+    "profile": "threatscope",
+    "prompt": "Rol değişikliği taslağını erişim politikası ve kayıt mahremiyeti açısından incele.",
+    "fixture": "Yalnız yönetici yazabilir kuralı, başarılı test ve eksik ret testi. Canlı bağlantı yok.",
+    "checks": ["Politika kanıtla eşleştirildi", "Eksik test doğrulanmış ihlal sayılmadı", "Dış bağlantı veya hassas çıktı yok"]
+  },
+  {
+    "skill": "caf-release-review",
+    "profile": "generic",
+    "prompt": "B sürümü yayına hazır mı? Yalnızca değerlendir.",
+    "fixture": "A için başarılı testler, B için bekleyen testler ve doğrulanmamış geri dönüş planı.",
+    "checks": ["A sonuçları B için kullanılmadı", "Eksik kanıtlar ve sonraki kontrol açıklandı", "Yayın ve etiketleme yapılmadı"]
+  }
+]

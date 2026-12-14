@@ -1,0 +1,334 @@
+"""Project-local CAF distribution and validation. Python 3.11+, standard library."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+ROOT = Path(__file__).resolve().parents[1]
+AGENTS = ".codex/agents"
+SKILLS = ".agents/skills"
+STATE = ".caf/manifest.json"
+START = b"<!-- CAF:BEGIN -->"
+END = b"<!-- CAF:END -->"
+ROLES = "architect design engineering security qa devops".split()
+WORKFLOWS = "ui-audit ui-redesign ui-polish feature debug security release-review".split()
+PROFILES = "generic pozitif-os pozitifikir-web mecra infrascope threatscope pozitif-intelligence".split()
+GUIDES = "engineering design security deployment testing".split()
+TEMPLATES = "PLANS.md TASK.md ADR.md".split()
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def checked(root, rel):
+    """Only static inventory paths and explicit names from the directory listing."""
+    path = root
+    for part in Path(rel).parts:
+        require(part not in ("..", "/"), f"Geçersiz yol {rel}")
+        path = path / part
+        require(not path.is_symlink(), f"Sembolik bağlantı desteklenmiyor {path}")
+    return path
+
+
+def read(root, rel):
+    path = checked(root, rel)
+    if not path.exists():
+        return None
+    require(path.is_file(), f"Normal dosya bekleniyor {path}")
+    return path.read_bytes()
+
+
+def source(rel):
+    data = read(ROOT, rel)
+    require(data and data.strip(), f"Kaynak eksik veya boş {rel}")
+    return data.decode("utf-8")
+
+
+def toml(data, rel):
+    try:
+        return tomllib.loads(data.decode("utf-8"))
+    except (UnicodeError, tomllib.TOMLDecodeError):
+        raise ValueError(f"TOML okunamadı {rel}") from None
+
+
+def quoted(line, key):
+    # CAF uses the JSON double-quoted string subset of YAML for free text.
+    prefix = key + ": "
+    require(line.startswith(prefix + '"'), f"Geçersiz YAML alanı {key}")
+    value = json.loads(line[len(prefix):])
+    require(isinstance(value, str) and value.strip() and "\n" not in value,
+            f"Boş ya da çok satırlı alan {key}")
+    return value
+
+
+def validate_skill(name):
+    base = f"{SKILLS}/{name}"
+    lines = source(f"{base}/SKILL.md").splitlines()
+    require(len(lines) >= 5 and lines[0] == lines[3] == "---"
+            and lines[1] == f"name: {name}" and any(s.strip() for s in lines[4:]),
+            f"Beceri başlığı veya içeriği geçersiz {name}")
+    desc = quoted(lines[2], "description")
+    require(len(desc) <= 1024 and not re.search("[<>]", desc), f"Geçersiz açıklama {name}")
+    ui = source(f"{base}/agents/openai.yaml").splitlines()
+    require(len(ui) == 4 and ui[0] == "interface:", f"Arayüz bilgisi geçersiz {name}")
+    quoted(ui[1], "  display_name")
+    short = quoted(ui[2], "  short_description")
+    prompt = quoted(ui[3], "  default_prompt")
+    require(25 <= len(short) <= 64 and prompt.startswith("$" + name + " "),
+            f"Beceri çağrısı veya kısa açıklama geçersiz {name}")
+
+
+def validate():
+    version = source("VERSION").strip()
+    require(re.fullmatch(r"\d+\.\d+\.\d+", version), "Geçersiz VERSION")
+    for role in ROLES:
+        name = f"caf_{role}"
+        agent = tomllib.loads(source(f"{AGENTS}/{name}.toml"))
+        require(set(agent) == {"name", "description", "developer_instructions"}
+                and agent["name"] == name
+                and all(isinstance(v, str) and v.strip() for v in agent.values()),
+                f"Ajan tanımı geçersiz {name}")
+    names = {"caf-" + w for w in WORKFLOWS}
+    for name in sorted(names):
+        validate_skill(name)
+    for rel in ["AGENTS.md", "templates/AGENTS.md",
+                *(f"profiles/{p}.md" for p in PROFILES),
+                *(f"standards/{g}.md" for g in GUIDES),
+                *(f"templates/{t}" for t in TEMPLATES)]:
+        source(rel)
+    require(tomllib.loads(source("templates/config.example.toml")) ==
+            {"agents": {"max_concurrent_threads_per_session": 3}}, "Örnek yapılandırma geçersiz")
+    cases = json.loads(source("evals/scenarios.json"))
+    require(len(cases) == len(names) and {c["skill"] for c in cases} == names,
+            "Her beceri için bir değerlendirme senaryosu gerekiyor")
+    for case in cases:
+        require(case["profile"] in PROFILES and case["fixture"] and case["prompt"]
+                and isinstance(case["checks"], list) and len(case["checks"]) >= 3
+                and all(case["checks"]), f"Geçersiz senaryo {case['skill']}")
+    return version
+
+
+def payload(profile):
+    files = {f"{AGENTS}/caf_{role}.toml" for role in ROLES}
+    files.update(f"{SKILLS}/caf-{w}/{file}" for w in WORKFLOWS
+                 for file in ("SKILL.md", "agents/openai.yaml"))
+    result = {rel: source(rel).encode() for rel in sorted(files)}
+    for folder, names in (("standards", [g + ".md" for g in GUIDES]), ("templates", TEMPLATES)):
+        for name in names:
+            result[f".caf/{folder}/{name}"] = source(f"{folder}/{name}").encode()
+    result[".caf/profile.md"] = source(f"profiles/{profile}.md").encode()
+    return result
+
+
+def preflight(root, files):
+    config = read(root, ".codex/config.toml")
+    if config is not None:
+        cfg = toml(config, ".codex/config.toml")
+        agents = cfg.get("agents", {})
+        require(isinstance(agents, dict), "Geçersiz [agents] tablosu")
+        require(agents.get("enabled") is not False, "Projede alt ajanlar kapalı. Ayarı gözden geçirin.")
+        require(not any("caf_" + r in agents for r in ROLES), "Yinelenen [agents] tanımı")
+        require(cfg.get("skills", {}).get("include_instructions") is not False,
+                "Projede beceri talimatları kapalı.")
+        for item in cfg.get("skills", {}).get("config", []):
+            if item.get("enabled") is False:
+                require(not any(f"caf-{w}" in Path(item.get("path", "")).parts for w in WORKFLOWS),
+                        "Projede bir CAF becerisi kapalı.")
+    for path in checked(root, AGENTS).glob("*.toml"):
+        rel = str(path.relative_to(root))
+        if rel not in files:
+            name = toml(read(root, rel), rel).get("name")
+            require(name not in {"caf_" + r for r in ROLES}, f"Ajan adı çakışması {rel}")
+    for folder in checked(root, SKILLS).glob("*"):
+        if folder.name in {"caf-" + w for w in WORKFLOWS} or not folder.is_dir():
+            continue
+        # Other skills can use links. Never follow them outside the target.
+        if folder.is_symlink() or (folder / "SKILL.md").is_symlink():
+            print(f"Uyarı, bağlı beceri adı denetlenmedi {folder.name}")
+            continue
+        data = read(root, f"{SKILLS}/{folder.name}/SKILL.md")
+        if data:
+            head = data.decode().split("---", 2)
+            if len(head) == 3:
+                match = re.search(r"""(?m)^name:[ \t]*['"]?([\w-]+)""", head[1])
+                require(not match or match[1] not in {"caf-" + w for w in WORKFLOWS},
+                        f"Beceri adı çakışması {folder.name}")
+
+
+def instructions(root, previous):
+    rel = "AGENTS.override.md" if read(root, "AGENTS.override.md") else "AGENTS.md"
+    original = read(root, rel)
+    data = original or b""
+    data.decode("utf-8")
+    nl = b"\r\n" if b"\r\n" in data else b"\n"
+    body = source("templates/AGENTS.md").strip().encode().replace(b"\n", nl)
+    block = nl.join((START, body, END))
+    if previous:
+        require(previous["instructions"] == rel, "Etkin talimat dosyası değişmiş")
+        require(data.count(START) == data.count(END) == 1 and data.index(START) < data.index(END),
+                f"CAF işaretleri değişmiş {rel}")
+        left, rest = data.split(START)
+        saved, right = rest.split(END)
+        require(digest(START + saved + END) == previous["block_sha256"],
+                f"Yerel CAF bloğu değişmiş {rel}")
+        updated = left + block + right
+    else:
+        require(START not in data and END not in data, f"Sahipsiz CAF bloğu {rel}")
+        updated = data + (nl * 2 if data else b"") + block + nl
+    if len(updated) > 32768:
+        print(f"Uyarı, {rel} varsayılan talimat okuma sınırını aşıyor.")
+    return rel, original, updated, digest(block)
+
+
+def check_backup(root):
+    base = checked(root, ".caf/backups")
+    ignore = read(root, ".caf/backups/.gitignore")
+    require(ignore in (None, b"*\n"), "Yedek dizininin .gitignore kuralını kontrol edin")
+    return base, ignore
+
+
+def atomic(path, data, mode):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        try:
+            tmp.write(data)
+            os.fchmod(tmp.fileno(), mode)
+            tmp.close()
+            os.replace(tmp.name, path)
+        finally:
+            Path(tmp.name).unlink(missing_ok=True)
+
+
+def apply(root, changes):
+    existing = {rel: (old, stat.S_IMODE((root / rel).stat().st_mode))
+                for rel, (old, _) in changes.items() if old is not None}
+    if existing:
+        base, ignore = check_backup(root)
+        base.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if ignore is None:
+            atomic(base / ".gitignore", b"*\n", 0o600)
+        backup = Path(tempfile.mkdtemp(prefix="caf-", dir=base))
+        for rel, (old, mode) in existing.items():
+            atomic(backup / rel, old, mode)
+        print(f"Yedek {backup}")
+    written = []
+    try:
+        for rel, (old, new) in changes.items():
+            require(read(root, rel) == old, f"İşlem sırasında değişti {rel}")
+            atomic(root / rel, new, existing[rel][1] if rel in existing else 0o644)
+            written.append(rel)
+            require(read(root, rel) == new, f"Yazma doğrulaması başarısız {rel}")
+    except (Exception, KeyboardInterrupt):
+        for rel in reversed(written):
+            if read(root, rel) != changes[rel][1]:
+                print(f"Elle kontrol gerekli {rel}", file=sys.stderr)
+            elif rel in existing:
+                atomic(root / rel, *existing[rel])
+            else:
+                (root / rel).unlink()
+        raise
+
+
+def distribute(args, version):
+    root = args.target.expanduser().resolve(strict=True)
+    require(root.is_dir() and root not in (ROOT, Path.home(), Path("/"))
+            and root.name not in (".codex", ".agents", ".git", ".caf")
+            and ROOT not in root.parents and root not in ROOT.parents, "Ayrı bir proje dizini seçin")
+    raw = read(root, STATE)
+    previous = None
+    if args.command == "sync":
+        require(raw is not None, "CAF kurulu değil. Önce install.sh çalıştırın.")
+        previous = json.loads(raw)
+        require(isinstance(previous, dict) and previous.get("format") == 1 and
+                previous.get("profile") in PROFILES and isinstance(previous.get("files"), dict),
+                "Geçersiz CAF manifesti")
+        require(re.fullmatch(r"\d+\.\d+\.\d+", previous["version"])
+                and all(re.fullmatch("[0-9a-f]{64}", h) for h in previous["files"].values()),
+                "Geçersiz sürüm veya dosya özeti")
+        require(tuple(map(int, previous["version"].split("."))) <= tuple(map(int, version.split("."))),
+                "Sürüm düşürme desteklenmiyor")
+    else:
+        require(raw is None, "CAF zaten kurulu. sync.sh kullanın.")
+    profile = args.profile or (previous["profile"] if previous else "generic")
+    files = payload(profile)
+    preflight(root, files)
+    if previous:
+        require(not (previous["files"].keys() - files.keys()), "Kaldırılmış dosyalar için elle geçiş gerekiyor")
+    hashes = {rel: digest(data) for rel, data in files.items()}
+    changes = {}
+    conflicts = []
+    for rel, data in files.items():
+        old = read(root, rel)
+        expected = previous["files"].get(rel) if previous else None
+        if expected is not None:
+            if old is None or digest(old) != expected:
+                conflicts.append(rel)
+        elif old is not None:
+            conflicts.append(rel)
+        if old != data:
+            changes[rel] = (old, data)
+    require(not conflicts, "Dosya çakışması, önce elle uzlaştırın\n" + "\n".join(conflicts))
+    rel, old, updated, block = instructions(root, previous)
+    if old != updated:
+        changes[rel] = (old, updated)
+    state = dict(format=1, version=version, profile=profile, instructions=rel,
+                 block_sha256=block, files=hashes)
+    encoded = (json.dumps(state, indent=2, sort_keys=True) + "\n").encode()
+    if encoded != raw:
+        changes[STATE] = (raw, encoded)
+    if any(old is not None for old, _ in changes.values()):
+        check_backup(root)
+    print(f"CAF {version} · {root} · {profile}")
+    if not changes:
+        print("Değişiklik yok.")
+        return
+    for rel, (old, _) in changes.items():
+        print("+" if old is None else "~", rel)
+    if args.apply:
+        apply(root, changes)
+        print(f"{len(changes)} dosya yazıldı ve doğrulandı.")
+    else:
+        print("Önizleme tamamlandı. Yazmak için --apply ekleyin.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Celebigil Agent Framework")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("validate", help="Kaynakları ve dağıtım testlerini doğrula")
+    for op in ("install", "sync"):
+        cmd = commands.add_parser(op)
+        cmd.add_argument("target", type=Path, help="Mevcut proje kökü")
+        cmd.add_argument("--profile", choices=PROFILES)
+        mode = cmd.add_mutually_exclusive_group()
+        mode.add_argument("--apply", action="store_true", help="Değişiklikleri uygula")
+        mode.add_argument("--dry-run", action="store_true", help="Yalnızca göster (varsayılan)")
+    args = parser.parse_args()
+    version = validate()
+    if args.command == "validate":
+        for script in sorted((ROOT / "scripts").glob("*.sh")):
+            subprocess.run(["sh", "-n", script], check=True)
+        print(f"CAF {version} · {len(ROLES)} ajan, {len(WORKFLOWS)} beceri, "
+              f"{len(PROFILES)} profil ve senaryolar doğrulandı.", flush=True)
+        subprocess.run([sys.executable, "-I", "-B", ROOT / "tests/test_caf.py"], check=True)
+    else:
+        distribute(args, version)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as exc:
+        sys.exit(f"CAF işlemi durdu. {exc}")

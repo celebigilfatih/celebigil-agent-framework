@@ -1,0 +1,4 @@
+interface:
+  display_name: "CAF · Arayüz incelemesi"
+  short_description: "Kullanılabilirlik sorunlarını kanıtlarıyla sırala"
+  default_prompt: "$caf-ui-audit Bu ekranı masaüstü ve mobilde incele, kodu değiştirmeden öncelikli bulguları bildir."

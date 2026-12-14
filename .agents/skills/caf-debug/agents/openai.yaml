@@ -1,0 +1,4 @@
+interface:
+  display_name: "CAF · Hata giderme"
+  short_description: "Hatayı yeniden üret ve kök nedeni doğrula"
+  default_prompt: "$caf-debug Bildirilen hatayı yeniden üret, nedenini bul ve düzeltmeyi regresyon testiyle doğrula."

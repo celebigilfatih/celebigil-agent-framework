@@ -1,0 +1,51 @@
+"""Optional live CLI parser check in a disposable CAF-only project. No model turns."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    base = Path(tmp).resolve()
+    project, home = base / "pilot", base / "home"
+    home.mkdir()
+    project.mkdir()
+    env = dict(os.environ, CODEX_HOME=str(home))
+    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+    subprocess.run([ROOT / "scripts/install.sh", project, "--profile", "pozitif-os", "--apply"],
+                   stdout=subprocess.DEVNULL, check=True, env=env)
+    (home / "config.toml").write_text(f'[projects.{json.dumps(str(project))}]\ntrust_level = "trusted"\n')
+    (project / ".codex/config.toml").write_bytes((ROOT / "templates/config.example.toml").read_bytes())
+
+    def codex(*args):
+        return subprocess.run(["codex", *args], cwd=project, env=env, capture_output=True,
+                              input="", text=True, check=True, timeout=15)
+
+    print(codex("--version").stdout.strip())
+    prompt = codex("debug", "prompt-input").stdout
+    skills = list((project / ".agents/skills").glob("caf-*"))
+    check(len(skills) == 7 and all(s.name in prompt for s in skills), "Eksik beceri")
+    check("Celebigil Agent Framework" in prompt, "Talimat bloğu bulunamadı")
+    print("Talimat bloğu ve yedi beceri Codex bağlamında bulundu.")
+
+    def parse():
+        return codex("app-server", "--strict-config", "--stdio").stderr
+
+    agents = list((project / ".codex/agents").glob("*.toml"))
+    logs = parse()
+    check(len(agents) == 6 and not any(a.name in logs for a in agents)
+          and "until the project is trusted" not in logs, "Ajan veya yapılandırma yükleme uyarısı")
+    # Negative control proves the CLI actually scans each file in the valid run.
+    for agent in agents:
+        agent.write_text("invalid")
+    diagnostics = parse()
+    check(all(a.name in diagnostics for a in agents), "CLI tüm deneme hatalarını bildirmedi")
+    print("Örnek ayar ve altı ajan kabul edildi. Altı bozuk deneme kopyası da saptandı.")

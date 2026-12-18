@@ -1,4 +1,12 @@
-# CAF 1.3.0 doğrulama raporu
+# CAF 1.4.0 doğrulama kapsamı
+
+18 Aralık 2026
+
+- `scripts/caf.py validate` altı ajan, dokuz beceri, yedi profil ve dokuz senaryoyu denetler. Kurulum ve güncelleme testleri geçici dizinlerde çalışır. Windows’ta kullanıcı profili ayrı tutulur, junction ve yedek erişim kuralları sınanır.
+- GitHub Actions macOS, Ubuntu ve Windows için Python 3.11 ve 3.14 kullanır. Windows push işlerinde `tests/windows_task_smoke.py` geçici bir görev oluşturur, ikinci etkinleştirmeyi dener, görevi çalıştırır ve kaldırır. Bu deneme GitHub yanıtını yerel olarak taklit eder. Fiziksel oturum açılması ve altı saat bekleme kapsam dışındadır.
+- Sonuçlar ilgili commit’in GitHub Actions kaydındadır. Windows Codex oturumunda keşif ve kurumsal ilkeler hedef bilgisayarda ayrıca doğrulanmalıdır. Testler model performansını ölçmez.
+
+## CAF 1.3.0 doğrulama raporu
 
 18 Aralık 2026 · Yerel macOS kontrolleri
 

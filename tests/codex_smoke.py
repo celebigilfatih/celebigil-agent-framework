@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import sys
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,22 +20,25 @@ with tempfile.TemporaryDirectory() as tmp:
     project, home = base / "pilot", base / ".codex"
     home.mkdir()
     project.mkdir()
-    env = dict(os.environ, HOME=str(base), CODEX_HOME=str(home))
+    env = dict(os.environ, HOME=str(base), USERPROFILE=str(base), CODEX_HOME=str(home))
     subprocess.run(["git", "init", "-q"], cwd=project, check=True)
-    subprocess.run([ROOT / "scripts/install.sh", project, "--profile", "pozitif-os", "--apply"],
+    subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", ROOT / "scripts/caf.py", "install", project, "--profile", "pozitif-os", "--apply"],
                    stdout=subprocess.DEVNULL, check=True, env=env)
     (home / "config.toml").write_text(f'[projects.{json.dumps(str(project))}]\ntrust_level = "trusted"\n')
     (project / ".codex/config.toml").write_bytes((ROOT / "templates/config.example.toml").read_bytes())
 
     def codex(*args):
-        return subprocess.run(["codex", *args], cwd=project, env=env, capture_output=True,
-                              input="", text=True, check=True, timeout=15)
+        return subprocess.run([shutil.which("codex") or "codex", *args], cwd=project, env=env, capture_output=True,
+                              input="", text=True, encoding="utf-8", check=True, timeout=15)
 
     print(codex("--version").stdout.strip())
     prompt = codex("debug", "prompt-input").stdout
+    def discovered(path):
+        return path.as_posix().casefold() in prompt.replace(chr(92), "/").casefold()
+
     skills = list((project / ".agents/skills").glob("caf-*"))
     check(len(skills) == 9 and all(s.name in prompt for s in skills)
-          and all(str(s / "SKILL.md") in prompt for s in skills), "Eksik beceri")
+          and all(discovered(s / "SKILL.md") for s in skills), "Eksik beceri")
     check("Celebigil Agent Framework" in prompt, "Talimat bloğu bulunamadı")
     print("Talimat bloğu ve dokuz beceri Codex bağlamında bulundu.")
 
@@ -55,11 +60,11 @@ with tempfile.TemporaryDirectory() as tmp:
     # A different directory without project-scoped CAF files must see the user layer.
     project = base / "empty"
     project.mkdir()
-    subprocess.run([ROOT / "scripts/global.sh", "--apply"], stdout=subprocess.DEVNULL,
+    subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", ROOT / "scripts/caf.py", "global", "--apply"], stdout=subprocess.DEVNULL,
                    check=True, env=env)
     prompt = codex("debug", "prompt-input").stdout
     check("personal development defaults" in prompt, "Kişisel talimat bulunamadı")
-    check(all(str(base / ".agents/skills" / s.name / "SKILL.md") in prompt for s in skills),
+    check(all(discovered(base / ".agents/skills" / s.name / "SKILL.md") for s in skills),
           "Kişisel beceri bulunamadı")
     agents = list((home / "agents").glob("*.toml"))
     logs = parse()

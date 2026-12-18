@@ -1,53 +1,55 @@
-# CAF 1.3.0 kurulumu ve otomatik güncelleme
+# CAF 1.4.0 kurulumu ve otomatik güncelleme
 
-Yeni bilgisayarda Codex’i kendi hesabınızla açın. Aşağıdaki mesajı gönderin. Zamanlayıcıyı istemiyorsanız 5. adımı çıkarın. Kurulum ve zamanlayıcı her kullanıcı hesabı için ayrıdır.
+Diğer bilgisayarda Codex’i normal kullanıcı hesabınızla açın ve aşağıdaki mesajı gönderin. Windows’ta WSL gerekmez. Zamanlayıcı istemiyorsanız 5. adımı çıkarın.
 
 ```text
-Kullandığım Codex hesabına CAF 1.3.0'ı kur veya mevcut CAF 1.1.0 ya da
-1.2.0 kurulumunu yükselt. Kişisel dosyalarımı, mevcut projelerimi,
-config.toml, model, MCP, izin ve güven ayarlarımı koru.
+Bu bilgisayardaki Codex hesabım için CAF 1.4.0’ı GitHub’dan kur
+veya önceki kişisel kurulumu yükselt. İşlem yalnız bu hesabı kapsasın.
 
-1. macOS veya Linux, POSIX kabuğu, Git, Python 3.11+, standart
-   ~/.codex dizini ve GitHub HTTPS erişimini kontrol et. Windows'ta
-   yalnızca bu Codex hesabı WSL içinde çalışıyorsa o ortamı kullan.
-   Başka bir hesabı, root'u veya farklı bir Codex dizinini hedefleme.
+1. Windows’ta yerel PowerShell, Git for Windows, Python 3.11 veya
+   üzeri ve %USERPROFILE%\.codex dizinini doğrula. WSL’ye geçme.
+   Windows'ta aşağıdaki python komutu için gerekirse py -3 kullan.
+   macOS ve Linux’ta uygun python3 sürümüyle ~/.codex dizinini kullan.
+   Kalıcı bir Python yorumlayıcısı seç, sürümünü ve yolunu doğrula.
+   Eksik sistem bileşenlerini veya özel CODEX_HOME ayarını bildir.
+   Yönetici yetkisi, güvenlik ayarı değişikliği veya parola isteme.
 
-2. Boş ve ayrı bir kaynak dizinine şu sürümü indir.
-   git clone --branch v1.3.0 --single-branch --depth 1 https://github.com/celebigilfatih/celebigil-agent-framework.git caf-1.3.0
-   Mevcut klasörlerin üzerine yazma. Yeni kopyanın kökünde VERSION
-   1.3.0 olmalı. GitHub Releases sayfasında v1.3.0 kararlı yayınının
-   CAF-Commit satırını git rev-parse HEAD ile karşılaştır. Mesajda
-   tam commit kimliği verdiysem onu da doğrula. Eşleşmezse dur.
+2. Kısa bir yolda yeni bir klasöre aşağıdaki sürümü indir.
+   git clone --branch v1.4.0 --single-branch --depth 1 https://github.com/celebigilfatih/celebigil-agent-framework.git caf-1.4.0
+   Mevcut dosyaların üzerine yazma. Yeni kopyanın kökünde çalış.
+   VERSION 1.4.0 olmalı. GitHub Release v1.4.0 içindeki CAF-Commit
+   satırı, git rev-parse HEAD ve varsa verdiğim tam commit eşleşsin.
 
-3. AGENTS.md, README.md, docs/Otomatik-Guncelleme.md ve kurulum
-   betiklerini incele. Aşağıdaki kontrolleri sırayla çalıştır.
-   ./scripts/update.sh --verify-release
-   ./scripts/validate.sh
-   ./scripts/global.sh --dry-run
-   Bir kontrol başarısızsa veya yerel çakışma varsa kurulum yapma.
-   Sorunu teşhis et ve mevcut içeriği koru.
+3. AGENTS.md, README.md, docs/Otomatik-Guncelleme.md ve betikleri
+   incele. Şu komutları sırayla çalıştır. Her çıkış kodunu kontrol et.
+   python -I -B -X utf8 scripts/update.py verify-release
+   python -I -B -X utf8 scripts/caf.py validate
+   python -I -B -X utf8 scripts/caf.py global --dry-run
+   Kontroller başarısızsa veya yerel çakışma varsa kurulumu durdur.
+   Hiçbir kontrolü atlama, özel bilgilerimi raporlama.
 
-4. Önizleme yalnız beklenen CAF yollarını gösteriyorsa yedekli
-   kişisel kurulum için izin veriyorum. Değişiklik varsa uygula.
-   ./scripts/global.sh --apply
-   ./scripts/global.sh --dry-run
-   Son önizlemede değişiklik kalmadığını doğrula. Altı ajan, dokuz
-   beceri ($caf-init ve $caf-update dahil), beş standart, üç şablon
-   ve ~/.codex/caf/update.py dosyasını kontrol et. Yedi proje profili
-   kaynakta kalsın. CLI varsa Python 3.11+ ile tests/codex_smoke.py
-   çalıştır. Kaynak dışında kişisel becerilerin keşfini ayrıca sınayıp
-   özel oturum metnini ve kimlik bilgilerini rapordan çıkar.
+4. Önizleme yalnızca beklenen CAF dosyalarını gösteriyorsa yedekli
+   kişisel kuruluma izin veriyorum. Değişiklik varsa uygula.
+   python -I -B -X utf8 scripts/caf.py global --apply
+   python -I -B -X utf8 scripts/caf.py global --dry-run
+   İkinci kontrolde değişiklik kalmamalı. Kişisel talimatlarımı,
+   config.toml, model, MCP ve izin ayarlarımı koru. Altı ajan, dokuz
+   beceri, beş standart, üç şablon ve güncelleyiciyi doğrula.
+   Windows’ta .codex/caf/caf_windows.py dosyasını da doğrula.
+   Codex CLI varsa python -I -B -X utf8 tests/codex_smoke.py ile
+   beceri keşfini kontrol et. Özel oturum içeriğini gösterme.
 
-5. Bu hesapta macOS launchd veya Linux systemd kullanıcı zamanlayıcısı
-   ile oturum açılışında ve altı saatte bir aynı ana sürümdeki kararlı
-   CAF güncellemelerinin otomatik uygulanmasına izin veriyorum.
-   ./scripts/enable-auto-update.sh
-   ./scripts/update-status.sh
-   ./scripts/update.sh --dry-run
-   Kullanıcı hizmeti yoksa kişisel kurulumu koru ve otomatik kontrolün
-   etkinleşmediğini bildir. Yönetici veya sistem hizmetine geçme.
+5. Windows Görev Zamanlayıcı, macOS launchd veya Linux systemd ile
+   oturum açılışında ve altı saatte bir aynı ana sürümdeki kararlı
+   CAF güncellemelerini uygulamaya izin veriyorum.
+   python -I -B -X utf8 scripts/update.py enable
+   python -I -B -X utf8 scripts/update.py status
+   python -I -B -X utf8 scripts/update.py check
+   Windows’ta yalnız kendi hesabıma ait Celebigil-CAF-Update görevini
+   doğrula. Kullanıcı hizmeti engelliyse kurulumu koru, yönetici
+   veya sistem hesabına geçmeden engeli belirt.
 
-Sürümü, commit kimliğini, testleri, yedek ve kayıt konumunu, zamanlayıcı
-durumunu ve geri alma yöntemini Türkçe bildir. Uygulama projelerine
+Sürümü, commit kimliğini, testleri, zamanlayıcı durumunu, yedek ve
+kayıt konumunu, geri alma yöntemini Türkçe raporla. Proje kopyalarına
 dokunma. Commit, push veya yayın yapma.
 ```

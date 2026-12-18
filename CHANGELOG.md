@@ -1,5 +1,11 @@
 # Sürüm geçmişi
 
+## 1.4.0 · 18 Aralık 2026
+
+- Yerel Windows kurulumu, güncelleme, geri alma ve kullanıcıya özel Görev Zamanlayıcı desteği eklendi. WSL gerekli değildir.
+- Windows’ta yedek izinleri, işlem kilitleri, bağlantı denetimleri ve kişisel dizin ayrımı eklendi.
+- Yayın doğrulaması artık macOS, Linux ve Windows’ta altı test işini denetler. 1.3.0 istemcileri mevcut dört işin adları korunarak desteklenir.
+
 ## 1.3.0 · 18 Aralık 2026
 
 - `$caf-update` ve kullanıcı zamanlayıcıları eklendi. Kararlı GitHub yayınları oturum başlangıcında ve altı saatte bir kontrol edilebilir.

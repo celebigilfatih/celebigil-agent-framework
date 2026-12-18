@@ -1,7 +1,7 @@
 """Project and personal CAF distribution. Python 3.11+, standard library."""
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timezone
-import fcntl
 import hashlib
 import json
 import os
@@ -12,6 +12,13 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+
+if os.name == "nt":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import caf_windows
+    sys.path.pop(0)
+else:
+    import fcntl
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS = ".codex/agents"
@@ -35,13 +42,18 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def linked(path):
+    return caf_windows.linked(path) if os.name == "nt" else path.is_symlink()
+
+
 def checked(root, rel):
     """Only static inventory paths and explicit names from the directory listing."""
+    require(not Path(rel).anchor and ":" not in rel, f"Geçersiz yol {rel}")
     path = root
     for part in Path(rel).parts:
         require(part not in ("..", "/"), f"Geçersiz yol {rel}")
         path = path / part
-        require(not path.is_symlink(), f"Sembolik bağlantı desteklenmiyor {path}")
+        require(not linked(path), f"Sembolik bağlantı desteklenmiyor {path}")
     return path
 
 
@@ -107,6 +119,7 @@ def validate():
     for name in sorted(names):
         validate_skill(name)
     for rel in ["AGENTS.md", "templates/AGENTS.md", "templates/GLOBAL.md", "scripts/update.py",
+                "scripts/caf_windows.py",
                 "scripts/update.sh", "scripts/auto-update.sh", "scripts/enable-auto-update.sh",
                 "scripts/disable-auto-update.sh", "scripts/update-status.sh",
                 *(f"profiles/{p}.md" for p in PROFILES),
@@ -152,7 +165,7 @@ def preflight(root, files):
                 require(not any(f"caf-{w}" in Path(item.get("path", "")).parts for w in WORKFLOWS),
                         "Projede bir CAF becerisi kapalı.")
     for path in checked(root, AGENTS).glob("*.toml"):
-        rel = str(path.relative_to(root))
+        rel = path.relative_to(root).as_posix()
         if rel not in files:
             name = toml(read(root, rel), rel).get("name")
             require(name not in {"caf_" + r for r in ROLES}, f"Ajan adı çakışması {rel}")
@@ -160,7 +173,7 @@ def preflight(root, files):
         if folder.name in {"caf-" + w for w in WORKFLOWS} or not folder.is_dir():
             continue
         # Other skills can use links. Never follow them outside the target.
-        if folder.is_symlink() or (folder / "SKILL.md").is_symlink():
+        if linked(folder) or linked(folder / "SKILL.md"):
             print(f"Uyarı, bağlı beceri adı denetlenmedi {folder.name}")
             continue
         data = read(root, f"{SKILLS}/{folder.name}/SKILL.md")
@@ -209,9 +222,13 @@ def atomic(path, data, mode):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
         try:
             tmp.write(data)
-            os.fchmod(tmp.fileno(), mode)
+            if os.name != "nt":
+                os.fchmod(tmp.fileno(), mode)
             tmp.close()
-            os.replace(tmp.name, path)
+            if os.name == "nt":
+                caf_windows.replace(tmp.name, path)
+            else:
+                os.replace(tmp.name, path)
         finally:
             Path(tmp.name).unlink(missing_ok=True)
 
@@ -225,6 +242,8 @@ def apply(root, changes, *, personal=False, verify=None):
         if ignore is None:
             atomic(base / ".gitignore", b"*\n", 0o600)
         backup = Path(tempfile.mkdtemp(prefix="caf-", dir=base))
+        if os.name == "nt":
+            caf_windows.protect_backup(backup)
         for rel, (old, mode) in existing.items():
             atomic(backup / rel, old, mode)
         print(f"Yedek {backup}")
@@ -254,7 +273,7 @@ def apply(root, changes, *, personal=False, verify=None):
 
 def distribute(args, version):
     root = args.target.expanduser().resolve(strict=True)
-    require(root.is_dir() and root not in (ROOT, Path.home(), Path("/"))
+    require(root.is_dir() and root != root.parent and root not in (ROOT, Path.home().resolve())
             and root.name not in (".codex", ".agents", ".git", ".caf")
             and ROOT not in root.parents and root not in ROOT.parents, "Ayrı bir proje dizini seçin")
     raw = read(root, STATE)
@@ -329,6 +348,8 @@ def snapshot(home, original):
     base.mkdir(mode=0o700, parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
     folder = Path(tempfile.mkdtemp(dir=base, prefix=stamp))
+    if os.name == "nt":
+        caf_windows.protect_backup(folder)
     index = {}
     for rel, old in original.items():
         index[rel] = digest(old) if old is not None else None
@@ -369,6 +390,8 @@ def personal_payload(version):
                 del files[f"{SKILLS}/caf-{name}/{rel}"]
     else:
         files[".codex/caf/update.py"] = source("scripts/update.py").encode()
+        if os.name == "nt" and version != "1.3.0":
+            files[".codex/caf/caf_windows.py"] = source("scripts/caf_windows.py").encode()
     return files
 
 
@@ -446,6 +469,20 @@ def personal_install(home, version, write, restore):
     print(f"{len(changes)} dosya işlemi doğrulandı. config.toml korunuyor.")
 
 
+@contextmanager
+def install_lock(directory):
+    if os.name == "nt":
+        with caf_windows.exclusive(directory):
+            yield
+        return
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+    finally:
+        os.close(fd)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Celebigil Agent Framework")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -465,22 +502,19 @@ def main():
     args = parser.parse_args()
     version = validate()
     if args.command == "validate":
-        for script in sorted((ROOT / "scripts").glob("*.sh")):
-            subprocess.run(["sh", "-n", script], check=True)
+        if os.name != "nt":
+            for script in sorted((ROOT / "scripts").glob("*.sh")):
+                subprocess.run(["sh", "-n", script], check=True)
         print(f"CAF {version} · {len(ROLES)} ajan, {len(WORKFLOWS)} beceri, "
               f"{len(PROFILES)} profil ve senaryolar doğrulandı.", flush=True)
-        subprocess.run([sys.executable, "-I", "-B", ROOT / "tests/test_caf.py"], check=True)
-        subprocess.run([sys.executable, "-I", "-B", ROOT / "tests/test_update.py"], check=True)
+        for test in ("test_caf.py", "test_update.py"):
+            subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", ROOT / "tests" / test], check=True)
     elif args.command == "global":
         home = Path.home().resolve()
         require(Path(os.environ.get("CODEX_HOME") or home / ".codex").resolve() == home / ".codex",
                 "Bu kurucu yalnızca standart ~/.codex dizinini destekliyor.")
-        fd = os.open(checked(home, ".codex"), os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with install_lock(checked(home, ".codex")):
             personal_install(home, version, args.apply, args.restore)
-        finally:
-            os.close(fd)
     else:
         distribute(args, version)
 

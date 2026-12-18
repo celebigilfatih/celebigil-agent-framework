@@ -1,7 +1,7 @@
-"""User-level CAF release client. Installed as a standalone, versioned file."""
+"""User-level CAF release client with a managed Windows helper."""
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timezone
-import fcntl
 import hashlib
 import json
 import os
@@ -15,11 +15,18 @@ import tempfile
 import urllib.error
 import urllib.request
 
+if os.name == "nt":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import caf_windows
+    sys.path.pop(0)
+else:
+    import fcntl
+
 REPO = "celebigilfatih/celebigil-agent-framework"
 REPO_ID = 1495872355
 WORKFLOW = ".github/workflows/validate.yml"
 JOBS = {f"validate ({os_name}-latest, {py})"
-        for os_name in ("ubuntu", "macos") for py in ("3.11", "3.14")}
+        for os_name in ("ubuntu", "macos", "windows") for py in ("3.11", "3.14")}
 CLIENT = ".codex/caf/update.py"
 LABEL = "com.celebigil.caf.update"
 INTERVAL = 6 * 3600
@@ -41,11 +48,13 @@ def version(text):
 
 
 def local(home, rel):
+    require(not Path(rel).anchor and ":" not in rel, "Geçersiz dosya yolu")
     path = home
     for part in Path(rel).parts:
         require(part not in ("/", ".."), "Geçersiz dosya yolu")
         path /= part
-        require(not path.is_symlink(), "Sembolik bağlantı korunuyor")
+        linked = caf_windows.linked(path) if os.name == "nt" else path.is_symlink()
+        require(not linked, "Bağlantılı dosya korunuyor")
     return path
 
 
@@ -114,7 +123,7 @@ def verify_release(release, tag):
             "main doğrulaması eksik veya başarısız")
     jobs = api(f"actions/runs/{int(run['id'])}/jobs?filter=latest&per_page=100")["jobs"]
     require({j["name"] for j in jobs if j["head_sha"] == sha and j["conclusion"] == "success"} >= JOBS,
-            "macOS ve Linux test matrisi eksik")
+            "Windows, macOS ve Linux test matrisi eksik")
     return sha
 
 
@@ -144,16 +153,23 @@ def run(command, *, env=None, cwd=None, timeout=90, error, allow_failure=False):
 
 
 def clean_env(home):
-    return {"HOME": str(home), "PATH": "/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin",
+    env = {"HOME": str(home), "PATH": "/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin",
             "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
             "GIT_ALLOW_PROTOCOL": "https", "GIT_TERMINAL_PROMPT": "0",
             "CAF_PYTHON": sys.executable}
+    if os.name == "nt":
+        for key in ("SystemRoot", "WINDIR", "COMSPEC", "TEMP", "TMP", "PATHEXT", "PATH"):
+            if key in os.environ:
+                env[key] = os.environ[key]
+        env.update(USERPROFILE=str(home), GIT_CONFIG_GLOBAL="/dev/null",
+                   NoDefaultCurrentDirectoryInExePath="1")
+    return env
 
 
 def checkout(root, tag, sha):
     # Do not use the developer's checkout, hooks, Git filters or credentials.
     def git(*args):
-        return run(["git", "-c", "core.hooksPath=/dev/null", *args],
+        return run(["git", "-c", "core.hooksPath=/dev/null", "-c", "core.autocrlf=false", *args],
                    cwd=root, env=clean_env(root), error="GitHub kaynağı indirilemedi").stdout
 
     git("init", "--quiet", "--template=")
@@ -167,10 +183,11 @@ def checkout(root, tag, sha):
 
 
 def stage(root, home, apply):
+    cli = [sys.executable, "-I", "-B", "-X", "utf8", "scripts/caf.py"]
     with tempfile.TemporaryDirectory() as isolated:
-        run([sys.executable, "-I", "-B", "scripts/caf.py", "validate"], cwd=root,
+        run([*cli, "validate"], cwd=root,
             env=clean_env(isolated), timeout=300, error="Sürüm testleri başarısız")
-    command = [sys.executable, "-I", "-B", "scripts/caf.py", "global"]
+    command = [*cli, "global"]
     run([*command, "--dry-run"], cwd=root, env=clean_env(home),
         error="Kurulum önizlemesi başarısız. Yerel dosyaları ve yedeği kontrol edin.")
     if apply:
@@ -234,6 +251,19 @@ def manager(action, files):
 
 
 def schedule(home, action):
+    if sys.platform == "win32":
+        if action == "enable":
+            installed(home)
+        try:
+            active = caf_windows.schedule(home, home / CLIENT, action)
+            if action != "status":
+                active = caf_windows.schedule(home, home / CLIENT, "status")
+                require(active == (action == "enable"), "Windows görev durumu doğrulanamadı")
+        except subprocess.TimeoutExpired as exc:
+            raise Stop("Windows zamanlayıcı işlemi zaman aşımına uğradı") from exc
+        except OSError as exc:
+            raise Stop(str(exc) if exc.errno is None else "Windows görevi doğrulanamadı") from exc
+        return "Otomatik kontrol etkin · oturum açılışı ve 6 saatte bir" if active else "Otomatik kontrol kapalı"
     files = schedules(home)
     present = [p for p in files if p.exists()]
     if action == "status":
@@ -286,6 +316,8 @@ def history(home, message):
 
 
 def notify(message):
+    if os.name == "nt":
+        return  # Record the failure in update.log and the task's exit status.
     if sys.platform == "darwin":
         command = ["osascript", "-e", 'display notification "Güncelleme durumunu kontrol edin." with title "CAF"']
     elif shutil.which("notify-send"):
@@ -296,6 +328,20 @@ def notify(message):
         run(command, timeout=5, error="Bildirim gönderilemedi")
     except Stop:
         pass
+
+
+@contextmanager
+def update_lock(directory):
+    if os.name == "nt":
+        with caf_windows.exclusive(directory):
+            yield
+        return
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+    finally:
+        os.close(fd)
 
 
 def main():
@@ -318,32 +364,28 @@ def main():
         print(schedule(home, "status"))
         log = local(home, ".codex/caf/update.log")
         if log.is_file() and log.stat().st_size:
-            print(log.read_text().splitlines()[-1])
+            print(log.read_text(encoding="utf-8").splitlines()[-1])
         print("Kurulu CAF", installed(home))
         state = json.loads((directory / "manifest.json").read_bytes())
         print("Son yedek", home / ".codex/caf-backups" / state["backup"])
         return
-    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
     try:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise Stop("Başka bir CAF kontrolü çalışıyor") from None
-        try:
-            message = update(home, action != "check")
-        except (Stop, OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
-            message = str(exc) if isinstance(exc, Stop) else "Dosya veya GitHub yanıtı doğrulanamadı"
+        with update_lock(directory):
+            try:
+                message = update(home, action != "check")
+            except (Stop, OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                message = str(exc) if isinstance(exc, Stop) else "Dosya veya GitHub yanıtı doğrulanamadı"
+                if action != "check":
+                    history(home, "Durduruldu · " + message)
+                if action == "auto" and not message.startswith("GitHub "):
+                    notify(message)
+                raise Stop(message) from None
             if action != "check":
-                history(home, "Durduruldu · " + message)
-            if action == "auto" and not message.startswith("GitHub "):
-                notify(message)
-            raise Stop(message) from None
-        if action != "check":
-            history(home, message)
-        if action != "auto":
-            print(message)
-    finally:
-        os.close(fd)
+                history(home, message)
+            if action != "auto":
+                print(message)
+    except BlockingIOError:
+        raise Stop("Başka bir CAF kontrolü çalışıyor") from None
 
 
 if __name__ == "__main__":

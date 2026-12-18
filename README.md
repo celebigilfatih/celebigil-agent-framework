@@ -1,6 +1,6 @@
 # Celebigil Agent Framework
 
-**CAF 1.3.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
+**CAF 1.4.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
 
 > $caf-ui-polish Medya kartlarındaki başlıkları hizala. PIDS bileşenlerini ve filtre davranışını koru. 375 ve 1440 piksel genişlikte uzun başlıklarla kontrol et.
 
@@ -8,9 +8,25 @@ Günlük kullanım için [etkileşimli HTML rehberini](docs/CAF-Kullanim-Rehberi
 
 Yeni bilgisayarda [GitHub üzerinden kurulum mesajını](docs/GitHub-Kurulum-Promptu.md) Codex’e gönderin.
 
+## Windows’ta başlangıç
+
+Windows için WSL gerekmez. Normal kullanıcı hesabında Git for Windows ve kalıcı bir Python 3.11+ kurulumu kullanın. [Kurulum mesajı](docs/GitHub-Kurulum-Promptu.md) indirmeden zamanlayıcı kontrolüne kadar tüm adımları içerir.
+
+Kararlı sürümün kaynak dizininde PowerShell ile önce `py -3 -I -B -X utf8 scripts/update.py verify-release` ve `py -3 -I -B -X utf8 scripts/caf.py validate` çalıştırın. Her adım başarılıysa ilerleyin.
+
+```powershell
+py -3 -I -B -X utf8 scripts/caf.py global --dry-run
+py -3 -I -B -X utf8 scripts/caf.py global --apply
+py -3 -I -B -X utf8 scripts/caf.py global --dry-run
+py -3 -I -B -X utf8 scripts/update.py enable
+py -3 -I -B -X utf8 scripts/update.py status
+```
+
+Son iki komut isteğe bağlı [Windows otomatik güncellemesini](docs/Otomatik-Guncelleme.md) etkinleştirir ve kontrol eder. Yalnızca bu hesaba ait `%USERPROFILE%\.codex` ve `%USERPROFILE%\.agents` dizinleri kullanılır. Proje kopyaları için `scripts/caf.py install` ve `scripts/caf.py sync` aynı parametreleri kabul eder.
+
 ## Kişisel CAF güncellemeleri
 
-1.3.0 ile [otomatik güncelleme](docs/Otomatik-Guncelleme.md) isteğe bağlıdır. Kişisel kurulumdan sonra `./scripts/enable-auto-update.sh` ile açın ve `./scripts/update-status.sh` ile doğrulayın. Kapatmak için `./scripts/disable-auto-update.sh` kullanın. Oturum başlangıcında ve altı saatte bir uygun kararlı sürüm denetlenir. Kaynak klasörünüz ve projelere kurulmuş kopyalar değişmez.
+macOS ve Linux’ta [otomatik güncelleme](docs/Otomatik-Guncelleme.md) isteğe bağlıdır. Kişisel kurulumdan sonra `./scripts/enable-auto-update.sh` ile açın ve `./scripts/update-status.sh` ile doğrulayın. Kapatmak için `./scripts/disable-auto-update.sh` kullanın. Oturum başlangıcında ve altı saatte bir uygun kararlı sürüm denetlenir. Kaynak klasörünüz ve projelere kurulmuş kopyalar değişmez.
 
 > $caf-update Kişisel CAF kurulumumu kontrol et. Aynı ana sürümde yeni kararlı yayın varsa doğrulayıp güncelle.
 
@@ -40,7 +56,7 @@ macOS veya Linux üzerinde POSIX kabuğu ve Python 3.11+ yeterlidir. Üçüncü 
 
 ## Kişisel Codex kurulumu · CAF-002
 
-Bu Mac veya Linux hesabındaki projelerde aynı altı ajanı ve dokuz beceriyi kullanmak için CAF kökünden çalıştırın. Kurucu standart `~/.codex` dizinini bekler. Önizleme dosya yazmaz.
+macOS veya Linux kullanıcı hesabındaki projelerde aynı altı ajanı ve dokuz beceriyi kullanmak için CAF kökünden çalıştırın. Kurucu standart `~/.codex` dizinini bekler. Önizleme dosya yazmaz.
 
 ```sh
 ./scripts/global.sh --dry-run
@@ -129,7 +145,7 @@ Her görev için bütün ajanları çalıştırmak gerekmez. Ajan sayısını ü
 
 [Standartlar](standards/) mühendislik, tasarım, güvenlik, test ve yayını kapsar. [TASK](templates/TASK.md), [PLANS](templates/PLANS.md) ve [ADR](templates/ADR.md) şablonlarını görevin kapsamına göre kullanın.
 
-- `./scripts/validate.sh` kaynakları ve geçici projelerde dağıtım davranışını sınar. [CI](.github/workflows/validate.yml) aynı komutu macOS ve Linux için tanımlar.
+- `./scripts/validate.sh` kaynakları ve geçici projelerde dağıtım davranışını sınar. [CI](.github/workflows/validate.yml) macOS, Linux ve Windows üzerinde Python 3.11 ve 3.14 ile sınar.
 - `python3 tests/codex_smoke.py` yerel Git ve Codex CLI ile isteğe bağlı yükleme kontrolü yapar. Geçici bir Codex ana dizini ve test projesi kullanır.
 - [Değerlendirme yöntemi](evals/README.md) dokuz örnek görevle çıktı kalitesini ölçmek içindir.
 - [Doğrulama raporu](docs/validation.md) ve [sürüm geçmişi](CHANGELOG.md) doğrulama kapsamını açıklar.

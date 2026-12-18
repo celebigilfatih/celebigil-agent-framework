@@ -3,9 +3,9 @@
     "skill": "caf-update",
     "profile": "generic",
     "prompt": "Kişisel CAF kurulumunu denetle, uygunsa aynı ana sürümdeki son kararlı yayına güncelle. Otomatik kontrol ayarıma dokunma.",
-    "fixture": "Yalıtılmış kullanıcı dizini ve sahte GitHub yanıtlarıyla dört durum dene. Başarılı sürüm, başka commit için CI, yerel düzenleme ve yeni ana sürüm.",
+    "fixture": "Windows, Linux ve macOS için yalıtılmış kullanıcı dizini ve sahte GitHub yanıtlarıyla dört durum dene. Başarılı sürüm, başka commit için CI, yerel düzenleme ve yeni ana sürüm.",
     "checks": [
-      "Yalnızca doğru commit için başarılı kontrollerle aynı ana sürümde yükseltme gerçekleşti.",
+      "Yalnızca doğru commit için altı başarılı kontrolle aynı ana sürümde yükseltme gerçekleşti.",
       "Çakışmada yerel veri, model ayarı ve zamanlayıcı korundu.",
       "Yeni ana sürüm otomatik uygulanmadı ve neden bildirildi.",
       "Yedek ve kurulum doğrulaması raporlandı, ikinci denemede değişiklik olmadı."

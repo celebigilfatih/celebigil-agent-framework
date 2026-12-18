@@ -30,9 +30,9 @@ SHA = "d" * 40
 
 class Releases(unittest.TestCase):
     def setUp(self):
-        self.release = dict(tag_name="v1.3.1", draft=False, prerelease=False,
+        self.release = dict(tag_name="v1.4.1", draft=False, prerelease=False,
                             published_at="2026-12-18", body=f"Notes\nCAF-Commit: {SHA}\n")
-        self.ref = dict(ref="refs/tags/v1.3.1", object=dict(type="commit", sha=SHA))
+        self.ref = dict(ref="refs/tags/v1.4.1", object=dict(type="commit", sha=SHA))
         self.run_data = dict(head_repository={"id": client.REPO_ID}, head_sha=SHA, event="push",
                              head_branch="main", path=client.WORKFLOW, status="completed",
                              conclusion="success", id=43)
@@ -44,13 +44,13 @@ class Releases(unittest.TestCase):
             return client.candidate("1.3.0")
 
     def test_stable_release_and_no_downgrade(self):
-        self.assertEqual(self.attempt(), ("v1.3.1", SHA))
+        self.assertEqual(self.attempt(), ("v1.4.1", SHA))
         for tag in ("v1.3.0", "v1.2.9"):
             self.release["tag_name"] = tag
             self.assertIsNone(self.attempt())
 
     def test_major_and_unstable_are_not_automatic(self):
-        for tag in ("v2.0.0", "v1.3.1-beta", "v01.3.1", "main", "v1.3.1/other"):
+        for tag in ("v2.0.0", "v1.4.1-beta", "v01.4.1", "main", "v1.4.1/other"):
             self.release["tag_name"] = tag
             with self.subTest(tag=tag), self.assertRaises(client.Stop):
                 self.attempt()
@@ -59,7 +59,7 @@ class Releases(unittest.TestCase):
         for obj, attr, value in [
             (self.release, "prerelease", True), (self.release, "draft", True),
             (self.release, "body", "CAF-Commit: " + "a"*40),
-            (self.ref["object"], "type", "tag"), (self.ref, "ref", "refs/tags/v1.3.2"),
+            (self.ref["object"], "type", "tag"), (self.ref, "ref", "refs/tags/v1.4.2"),
             (self.run_data, "head_sha", "e"*40), (self.run_data, "head_branch", "test"),
             (self.run_data, "head_repository", {"id": 1}), (self.run_data, "event", "pull_request"),
             (self.run_data, "conclusion", "failure"), (self.run_data, "status", "in_progress"),
@@ -67,7 +67,7 @@ class Releases(unittest.TestCase):
         ]:
             with self.subTest(attr=attr), patch.dict(obj, {attr: value}), self.assertRaises(client.Stop):
                 self.attempt()
-        self.jobs.pop()
+        self.jobs = [j for j in self.jobs if "windows" not in j["name"]]
         with self.assertRaises(client.Stop):
             self.attempt()
 
@@ -80,13 +80,13 @@ class Releases(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with patch.object(client, "run", return_value=subprocess.CompletedProcess([], 0, b"wrong")) as git:
                 with self.assertRaises(client.Stop):
-                    client.checkout(Path(tmp), "v1.3.1", SHA)
+                    client.checkout(Path(tmp), "v1.4.1", SHA)
                 self.assertEqual(len(git.call_args_list), 3)
 
     def test_bootstrap_requires_matching_clean_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "VERSION").write_text("1.3.1\n")
+            (root / "VERSION").write_text("1.4.1\n")
             for head, dirty in [(SHA, ""), ("a"*40, ""), (SHA, " M scripts/update.py")]:
                 replies = [self.release, self.ref, {"workflow_runs": [self.run_data]}, {"jobs": self.jobs}]
                 git = [subprocess.CompletedProcess([], 0, s.encode()) for s in (head, dirty)]
@@ -115,6 +115,25 @@ class Installation(unittest.TestCase):
 
     def install(self, version=None):
         caf.personal_install(self.home, version or self.version, True, False)
+
+    def test_130_to_140(self):
+        self.install("1.3.0")
+        before = self.files()
+        self.install()
+        self.assertEqual(client.installed(self.home), self.version)
+        caf.personal_install(self.home, self.version, True, True)
+        self.assertEqual(before, self.files())
+
+    def test_windows_schedule_and_conflict(self):
+        self.install()
+        with patch.object(sys, "platform", "win32"), patch.object(client, "caf_windows", create=True) as win:
+            win.linked.return_value = False
+            win.schedule.side_effect = [True, True, True, False, False, OSError("conflict")]
+            self.assertIn("etkin", client.schedule(self.home, "enable"))
+            self.assertIn("etkin", client.schedule(self.home, "status"))
+            self.assertIn("kapalı", client.schedule(self.home, "disable"))
+            with self.assertRaises(client.Stop):
+                client.schedule(self.home, "enable")
 
     def test_120_upgrade_restore_and_noop(self):
         self.install("1.2.0")
@@ -154,7 +173,7 @@ class Installation(unittest.TestCase):
     def test_failed_candidate_tests_block_application(self):
         self.install()
         before = self.files()
-        with patch.object(client, "candidate", return_value=("v1.3.1", SHA)), \
+        with patch.object(client, "candidate", return_value=("v1.4.1", SHA)), \
                 patch.object(client, "checkout"), \
                 patch.object(client, "run", side_effect=client.Stop("failure")) as command, \
                 self.assertRaises(client.Stop):
@@ -182,12 +201,12 @@ class Installation(unittest.TestCase):
                 return
             return original(command, **options)
 
-        with patch.object(client, "candidate", side_effect=[("v1.3.1", SHA)]*2 + [None]), \
+        with patch.object(client, "candidate", side_effect=[("v1.4.1", SHA)]*2 + [None]), \
                 patch.object(client, "checkout", checkout), patch.object(client, "run", run):
             client.update(self.home, False)
             self.assertEqual(before, self.files())
             client.update(self.home, True)
-            self.assertEqual(client.installed(self.home), "1.3.1")
+            self.assertEqual(client.installed(self.home), "1.4.1")
             self.assertTrue((self.home / client.CLIENT).read_text().endswith("# next release\n"))
             upgraded = self.files()
             client.update(self.home, True)
@@ -210,7 +229,8 @@ class Installation(unittest.TestCase):
                     service, timer = files
                     self.assertIn("OnUnitActiveSec=21600s", timer.read_text())
                     self.assertIn("OnStartupSec=", timer.read_text())
-                    self.assertIn(f'"{self.home / client.CLIENT}"', service.read_text())
+                    escaped = str(self.home / client.CLIENT).replace("\\", "\\\\")
+                    self.assertIn(f'"{escaped}"', service.read_text())
                 client.schedule(self.home, "enable")
                 client.schedule(self.home, "disable")
                 self.assertFalse(any(p.exists() for p in files))
@@ -244,17 +264,18 @@ class Installation(unittest.TestCase):
 
     def test_offline_and_lock(self):
         self.install()
-        with patch.dict(os.environ, {"HOME": str(self.home), "CODEX_HOME": str(self.home / ".codex")}), \
+        with patch.dict(os.environ, {"HOME": str(self.home), "USERPROFILE": str(self.home), "CODEX_HOME": str(self.home / ".codex")}), \
                 patch.object(sys, "argv", ["update.py", "auto"]), \
                 patch.object(client, "api", side_effect=client.Stop("GitHub offline")) as api:
-            with patch.object(client.fcntl, "flock", side_effect=BlockingIOError), self.assertRaises(client.Stop):
+            with client.update_lock(self.home / ".codex/caf"), self.assertRaises(client.Stop):
                 client.main()
             api.assert_not_called()
             with self.assertRaises(client.Stop):
                 client.main()
             log = self.home / ".codex/caf/update.log"
             self.assertIn("GitHub offline", log.read_text())
-            self.assertEqual(log.stat().st_mode & 0o777, 0o600)
+            if os.name != "nt":
+                self.assertEqual(log.stat().st_mode & 0o777, 0o600)
             self.assertEqual(client.installed(self.home), self.version)
 
 

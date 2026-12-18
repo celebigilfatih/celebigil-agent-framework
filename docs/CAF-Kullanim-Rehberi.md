@@ -1,6 +1,6 @@
 # CAF kullanım rehberi
 
-**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber CAF 1.3.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
+**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber CAF 1.4.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
 
 ### Yeni projeyi başlatmak
 
@@ -133,7 +133,7 @@ Küçük bir düzeltmede tek mesaj yeterli olabilir. [Alt ajanlar](https://learn
 
 ## Proje kuralları ve kurulum kontrolü
 
-Günlük işlerde Codex sohbetini kullan. Bu sayfadaki terminal komutları yalnızca CAF kurulumunu kontrol etmek, güncellemek veya geri almak içindir.
+Windows’ta PowerShell adımları için GitHub deposundaki docs/GitHub-Kurulum-Promptu.md dosyasını kullan. Aşağıdaki kabuk örnekleri macOS ve Linux içindir. Bu sayfadaki terminal komutları yalnızca CAF kurulumunu kontrol etmek, güncellemek veya geri almak içindir.
 
 ### Hangi bilgi nerede durur?
 

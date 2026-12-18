@@ -17,6 +17,12 @@ caf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(caf)
 
 
+def cli_command(op):
+    if os.name == "nt":
+        return [sys.executable, "-I", "-B", "-X", "utf8", ROOT / "scripts/caf.py", op]
+    return [ROOT / "scripts" / (op + ".sh")]
+
+
 class Distribution(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -25,7 +31,7 @@ class Distribution(unittest.TestCase):
         self.root.mkdir()
 
     def cli(self, *flags, op="install", ok=True):
-        p = subprocess.run([ROOT / "scripts" / (op + ".sh"), self.root, *flags],
+        p = subprocess.run([*cli_command(op), self.root, *flags],
                            cwd=self.root.parent, text=True, capture_output=True,
                            env=dict(os.environ, CAF_PYTHON=sys.executable))
         self.assertEqual(p.returncode == 0, ok, p.stdout + p.stderr)
@@ -70,7 +76,8 @@ class Distribution(unittest.TestCase):
         config = self.put(".codex/config.toml", b"[agents]\nmax_concurrent_threads_per_session = 2\n")
         self.cli("--apply")
         self.assertTrue(guide.read_bytes().startswith(original))
-        self.assertEqual(guide.stat().st_mode & 0o777, 0o640)
+        if os.name != "nt":
+            self.assertEqual(guide.stat().st_mode & 0o777, 0o640)
         self.assertNotIn(b"\n", guide.read_bytes().replace(b"\r\n", b""))
         self.assertEqual(next(self.root.glob(".caf/backups/*/AGENTS.md")).read_bytes(), original)
         self.assertTrue(config.read_bytes().endswith(b" = 2\n"))
@@ -178,7 +185,12 @@ class Distribution(unittest.TestCase):
     def test_symlink_to_external_path_is_rejected(self):
         out = self.root.parent / "outside"
         out.mkdir()
-        (self.root / ".agents").symlink_to(out, target_is_directory=True)
+        link = self.root / ".agents"
+        if os.name == "nt":
+            subprocess.run([os.environ["COMSPEC"], "/d", "/c", "mklink", "/J", link, out],
+                           capture_output=True, check=True)
+        else:
+            link.symlink_to(out, target_is_directory=True)
         self.cli("--apply", ok=False)
         self.assertFalse(list(out.iterdir()))
         self.assertFalse((self.root / ".codex").exists())
@@ -252,8 +264,8 @@ class GlobalInstallation(unittest.TestCase):
         self.state = self.home / caf.PERSONAL_STATE
 
     def run_global(self, *args, ok=True):
-        env = dict(os.environ, HOME=str(self.home), CODEX_HOME=str(self.codex), CAF_PYTHON=sys.executable)
-        result = subprocess.run([ROOT / "scripts/global.sh", *args], cwd=self.home,
+        env = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home), CODEX_HOME=str(self.codex), CAF_PYTHON=sys.executable)
+        result = subprocess.run([*cli_command("global"), *args], cwd=self.home,
                                 env=env, text=True, capture_output=True)
         self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
         return result.stdout
@@ -268,11 +280,17 @@ class GlobalInstallation(unittest.TestCase):
         self.assertEqual(self.cfg.read_bytes(), config)
         manifest = json.loads(self.state.read_bytes())
         backup = self.home / caf.BACKUPS / manifest["backup"]
-        self.assertEqual(backup.stat().st_mode & 0o777, 0o700)
-        self.assertEqual((backup / caf.CONFIG).stat().st_mode & 0o777, 0o600)
+        if os.name == "nt":
+            result = subprocess.run([caf.caf_windows.SYSTEM / "icacls.exe", backup],
+                                    capture_output=True, check=True)
+            self.assertIn(b"(OI)(CI)(F)", result.stdout)
+            self.assertNotIn(b"(I)", result.stdout)
+        else:
+            self.assertEqual(backup.stat().st_mode & 0o777, 0o700)
+            self.assertEqual((backup / caf.CONFIG).stat().st_mode & 0o777, 0o600)
         self.assertEqual((backup / caf.CONFIG).read_bytes(), config)
         self.assertEqual((backup / ".codex/AGENTS.md").read_bytes(), guide)
-        self.assertEqual(len(manifest["files"]), 33)
+        self.assertEqual(len(manifest["files"]), 34 if os.name == "nt" else 33)
         self.assertIn("Değişiklik yok", self.run_global("--apply"))
         self.assertEqual(len(list(backup.parent.iterdir())), 1)
         self.cfg.write_bytes(config + b"# new setting\n")

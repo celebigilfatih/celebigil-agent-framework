@@ -1,5 +1,11 @@
 # Sürüm geçmişi
 
+## 1.3.0 · 18 Aralık 2026
+
+- `$caf-update` ve kullanıcı zamanlayıcıları eklendi. Kararlı GitHub yayınları oturum başlangıcında ve altı saatte bir kontrol edilebilir.
+- Etiket, commit, dört GitHub Actions işi, sürüm ve yerel testler denetlenir. Eski kişisel kurulumlar ve yedek kapsamları korunur. Kurucu son doğrulamayı geri alma kapsamına aldı.
+- Kişisel güncelleyici de yönetilen dosyalara dahil edildi. Yeni bilgisayar kurulum mesajı ve dokuzuncu değerlendirme senaryosu güncellendi.
+
 ## 1.2.0 · 18 Aralık 2026
 
 - `$caf-init` yeni veya mevcut projelerde kuralları, profili, mimari önerisini ve ilk sürüm planını hazırlar. Sekizinci beceriye bir değerlendirme senaryosu eklendi.

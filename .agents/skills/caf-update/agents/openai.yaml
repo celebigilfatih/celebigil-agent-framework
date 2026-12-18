@@ -1,0 +1,4 @@
+interface:
+  display_name: "CAF · Kişisel güncelleme"
+  short_description: "Kararlı CAF sürümünü denetle ve güvenle güncelle"
+  default_prompt: "$caf-update GitHub’daki son kararlı CAF sürümünü kontrol et ve uygunsa kişisel kurulumu güncelle."

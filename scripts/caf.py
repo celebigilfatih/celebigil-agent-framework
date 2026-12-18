@@ -1,6 +1,7 @@
 """Project and personal CAF distribution. Python 3.11+, standard library."""
 import argparse
 from datetime import datetime, timezone
+import fcntl
 import hashlib
 import json
 import os
@@ -19,7 +20,7 @@ STATE = ".caf/manifest.json"
 START = b"<!-- CAF:BEGIN -->"
 END = b"<!-- CAF:END -->"
 ROLES = "architect design engineering security qa devops".split()
-WORKFLOWS = "init ui-audit ui-redesign ui-polish feature debug security release-review".split()
+WORKFLOWS = "init update ui-audit ui-redesign ui-polish feature debug security release-review".split()
 PROFILES = "generic pozitif-os pozitifikir-web mecra infrascope threatscope pozitif-intelligence".split()
 GUIDES = "engineering design security deployment testing".split()
 TEMPLATES = "PLANS.md TASK.md ADR.md".split()
@@ -105,7 +106,9 @@ def validate():
     names = {"caf-" + w for w in WORKFLOWS}
     for name in sorted(names):
         validate_skill(name)
-    for rel in ["AGENTS.md", "templates/AGENTS.md", "templates/GLOBAL.md",
+    for rel in ["AGENTS.md", "templates/AGENTS.md", "templates/GLOBAL.md", "scripts/update.py",
+                "scripts/update.sh", "scripts/auto-update.sh", "scripts/enable-auto-update.sh",
+                "scripts/disable-auto-update.sh", "scripts/update-status.sh",
                 *(f"profiles/{p}.md" for p in PROFILES),
                 *(f"standards/{g}.md" for g in GUIDES),
                 *(f"templates/{t}" for t in TEMPLATES)]:
@@ -213,7 +216,7 @@ def atomic(path, data, mode):
             Path(tmp.name).unlink(missing_ok=True)
 
 
-def apply(root, changes, *, personal=False):
+def apply(root, changes, *, personal=False, verify=None):
     existing = {rel: (old, stat.S_IMODE((root / rel).stat().st_mode))
                 for rel, (old, _) in changes.items() if old is not None}
     if existing and not personal:
@@ -236,6 +239,8 @@ def apply(root, changes, *, personal=False):
                 atomic(root / rel, new, mode)
             written.append(rel)
             require(read(root, rel) == new, f"Yazma doğrulaması başarısız {rel}")
+        if verify:
+            verify()
     except (Exception, KeyboardInterrupt):
         for rel in reversed(written):
             if read(root, rel) != changes[rel][1]:
@@ -354,24 +359,32 @@ def previous_files(home, state, paths):
     return result
 
 
+def personal_payload(version):
+    files = {rel.replace(".caf/", ".codex/caf/", 1): data
+             for rel, data in payload("generic").items() if rel != ".caf/profile.md"}
+    # Historical inventories are also needed when restoring a previous snapshot.
+    if version in ("1.1.0", "1.2.0"):
+        for name in (["init", "update"] if version == "1.1.0" else ["update"]):
+            for rel in ("SKILL.md", "agents/openai.yaml"):
+                del files[f"{SKILLS}/caf-{name}/{rel}"]
+    else:
+        files[".codex/caf/update.py"] = source("scripts/update.py").encode()
+    return files
+
+
 def personal_install(home, version, write, restore):
     codex = checked(home, ".codex")
     require(codex.is_dir() and home != ROOT, "Mevcut bir kişisel Codex dizini gerekiyor")
     cfg_bytes = read(home, CONFIG)
     cfg = toml(cfg_bytes or b"", CONFIG)
     print(f"CAF {version} · {home} · model ayarı korunur")
-    files = {rel.replace(".caf/", ".codex/caf/", 1): data
-             for rel, data in payload("generic").items() if rel != ".caf/profile.md"}
+    files = personal_payload(version)
     raw = read(home, PERSONAL_STATE)
     state = json.loads(raw) if raw is not None else None
     if raw is not None:
         require(isinstance(state, dict) and state.get("scope") == "user"
                 and isinstance(state.get("files"), dict), "Kişisel CAF manifesti uyumsuz")
-        # Only the known 1.1.0 inventory can omit the new skill. Its restore
-        # snapshot predates both files, so restore must keep that exact scope.
-        expected = set(files)
-        if state["version"] == "1.1.0":
-            expected -= {f"{SKILLS}/caf-init/SKILL.md", f"{SKILLS}/caf-init/agents/openai.yaml"}
+        expected = set(personal_payload(state["version"]))
         require(set(state["files"]) == expected, "Kişisel CAF manifesti uyumsuz")
     else:
         require(not restore, "Geri alınacak CAF kurulumu bulunamadı")
@@ -399,12 +412,10 @@ def personal_install(home, version, write, restore):
         if state:
             require(tuple(map(int, state["version"].split("."))) <= tuple(map(int, version.split("."))),
                     "Sürüm düşürme desteklenmiyor")
-            if state["files"].keys() != files.keys():
-                previous_files(home, state, [*state["files"], rel, PERSONAL_STATE, CONFIG])
+            previous_files(home, state, [*state["files"], rel, PERSONAL_STATE, CONFIG])
         desired = dict(files)
         desired[rel] = updated
         if state and state["version"] == version and all(before[p] == data for p, data in desired.items()):
-            previous_files(home, state, before)
             print("Kurulum ve son yedek doğrulandı. Değişiklik yok.")
             return
     changes = {p: (before[p], data) for p, data in desired.items() if before[p] != data}
@@ -423,7 +434,15 @@ def personal_install(home, version, write, restore):
                         backup=name, snapshot_sha256=checksum)
         changes[PERSONAL_STATE] = (raw, encoded_json(manifest))
     require(all(read(home, p) == data for p, data in before.items()), "Kurulum sırasında dosya değişti")
-    apply(home, changes, personal=True)
+
+    def verify():
+        for path, data in desired.items():
+            require(read(home, path) == data, f"Son kontrol başarısız {path}")
+        if not restore:
+            require(read(home, PERSONAL_STATE) == encoded_json(manifest), "Manifest değişti")
+            previous_files(home, manifest, before)
+
+    apply(home, changes, personal=True, verify=verify)
     print(f"{len(changes)} dosya işlemi doğrulandı. config.toml korunuyor.")
 
 
@@ -451,11 +470,17 @@ def main():
         print(f"CAF {version} · {len(ROLES)} ajan, {len(WORKFLOWS)} beceri, "
               f"{len(PROFILES)} profil ve senaryolar doğrulandı.", flush=True)
         subprocess.run([sys.executable, "-I", "-B", ROOT / "tests/test_caf.py"], check=True)
+        subprocess.run([sys.executable, "-I", "-B", ROOT / "tests/test_update.py"], check=True)
     elif args.command == "global":
         home = Path.home().resolve()
         require(Path(os.environ.get("CODEX_HOME") or home / ".codex").resolve() == home / ".codex",
                 "Bu kurucu yalnızca standart ~/.codex dizinini destekliyor.")
-        personal_install(home, version, args.apply, args.restore)
+        fd = os.open(checked(home, ".codex"), os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            personal_install(home, version, args.apply, args.restore)
+        finally:
+            os.close(fd)
     else:
         distribute(args, version)
 

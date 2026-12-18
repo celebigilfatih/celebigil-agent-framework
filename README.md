@@ -1,12 +1,18 @@
 # Celebigil Agent Framework
 
-**CAF 1.2.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
+**CAF 1.3.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
 
 > $caf-ui-polish Medya kartlarındaki başlıkları hizala. PIDS bileşenlerini ve filtre davranışını koru. 375 ve 1440 piksel genişlikte uzun başlıklarla kontrol et.
 
 Günlük kullanım için [etkileşimli HTML rehberini](docs/CAF-Kullanim-Rehberi.html) indirip tarayıcıda açın veya [Markdown sürümünü](docs/CAF-Kullanim-Rehberi.md) okuyun.
 
 Yeni bilgisayarda [GitHub üzerinden kurulum mesajını](docs/GitHub-Kurulum-Promptu.md) Codex’e gönderin.
+
+## Kişisel CAF güncellemeleri
+
+1.3.0 ile [otomatik güncelleme](docs/Otomatik-Guncelleme.md) isteğe bağlıdır. Kişisel kurulumdan sonra `./scripts/enable-auto-update.sh` ile açın ve `./scripts/update-status.sh` ile doğrulayın. Kapatmak için `./scripts/disable-auto-update.sh` kullanın. Oturum başlangıcında ve altı saatte bir uygun kararlı sürüm denetlenir. Kaynak klasörünüz ve projelere kurulmuş kopyalar değişmez.
+
+> $caf-update Kişisel CAF kurulumumu kontrol et. Aynı ana sürümde yeni kararlı yayın varsa doğrulayıp güncelle.
 
 ## Yeni projeyi başlatma
 
@@ -34,7 +40,7 @@ macOS veya Linux üzerinde POSIX kabuğu ve Python 3.11+ yeterlidir. Üçüncü 
 
 ## Kişisel Codex kurulumu · CAF-002
 
-Bu Mac veya Linux hesabındaki projelerde aynı altı ajanı ve sekiz beceriyi kullanmak için CAF kökünden çalıştırın. Kurucu standart `~/.codex` dizinini bekler. Önizleme dosya yazmaz.
+Bu Mac veya Linux hesabındaki projelerde aynı altı ajanı ve dokuz beceriyi kullanmak için CAF kökünden çalıştırın. Kurucu standart `~/.codex` dizinini bekler. Önizleme dosya yazmaz.
 
 ```sh
 ./scripts/global.sh --dry-run
@@ -42,20 +48,20 @@ Bu Mac veya Linux hesabındaki projelerde aynı altı ajanı ve sekiz beceriyi k
 ./scripts/global.sh --dry-run
 ```
 
-Son komut değişiklik kalmadığını bildirmelidir. Yeni bir Codex oturumunda `/skills` ile listeyi kontrol edin. Örneğin `$caf-release-review` ile mevcut sürümün kanıtlarını değerlendirebilirsiniz. Ajan ve beceri dosyaları kopyalanır. CAF kaynağı güncellendiğinde aynı komutları tekrarlayın.
+Son komut değişiklik kalmadığını bildirmelidir. Yeni bir Codex oturumunda `/skills` ile listeyi kontrol edin. Örneğin `$caf-release-review` ile mevcut sürümün kanıtlarını değerlendirebilirsiniz. Ajan ve beceri dosyaları kopyalanır. Elle yükseltme için doğrulanmış yeni sürümün kaynak klasöründe aynı komutları tekrarlayın.
 
 | Konum | İçerik |
 | --- | --- |
 | `~/.codex/AGENTS.md` | Mevcut metne eklenen [kişisel CAF bölümü](templates/GLOBAL.md). Dolu `AGENTS.override.md` varsa bölüm oraya eklenir. |
 | `~/.codex/agents/` | Altı `caf_*` ajanı |
-| `~/.agents/skills/` | Sekiz `caf-*` becerisi |
-| `~/.codex/caf/` | Standartlar, şablonlar ve kurulumun SHA-256 özetlerini içeren manifest |
+| `~/.agents/skills/` | Dokuz `caf-*` becerisi |
+| `~/.codex/caf/` | Güncelleyici, standartlar, şablonlar ve kurulumun SHA-256 özetlerini içeren manifest |
 | `~/.codex/caf-backups/` | İşlem öncesi mevcut dosyalar, etkin talimatlar ve varsa `config.toml` kopyası |
 
 - Kişisel kurulum model, düşünme düzeyi, güven, MCP veya izin ayarlarını değiştirmez. Ajanlar oturumun model seçimini devralır. GPT-6.3 Astra seçiliyse her ajana ayrı model yazmanız gerekmez.
 - Global kurulumla aynı becerileri her projeye tekrar kurmanız gerekmez. Projeye özgü yönergeleri proje kökündeki `AGENTS.md` içinde tutun. Gerekirse ilgili profili `.caf/profile.md` yoluna ekleyin. Tam proje kurulumu ekip paylaşımı içindir. İki katmanda aynı adlı beceriler seçicide iki kez görünebilir.
 - Her yazma işleminden önce sadece ilgili dosyalar kullanıcıya özel bir yedek dizinine alınır ve okunarak doğrulanır. Yedekler hassas ayarlar içerebilir. Depoya eklemeyin. Oturum geçmişi ve kimlik doğrulama dosyaları kapsam dışındadır.
-- Son kurulumu geri almak için önce `./scripts/global.sh --restore --dry-run` ile listeyi inceleyin. Geri alma kararı verdiğinizde `./scripts/global.sh --restore --apply` çalıştırın. Yalnızca CAF dosyaları ve etkin talimat dosyası önceki haline döner. Sonradan değişmiş talimatlar veya yönetilen dosyalar varsa otomatik geri alma durur. Yedekler saklanır. Kurucu ve geri alma aracı `config.toml` dosyasına yazmaz.
+- Geri almadan önce etkin zamanlayıcıyı kapatın. Son kurulumu geri almak için `./scripts/global.sh --restore --dry-run` ile listeyi inceleyin. Geri alma kararı verdiğinizde `./scripts/global.sh --restore --apply` çalıştırın. Yalnızca CAF dosyaları ve etkin talimat dosyası önceki haline döner. Sonradan değişmiş talimatlar veya yönetilen dosyalar varsa otomatik geri alma durur. Yedekler saklanır. Kurucu ve geri alma aracı `config.toml` dosyasına yazmaz.
 
 ## Başka bir projeye kurulum
 
@@ -80,7 +86,7 @@ hedef="/tam/yol/pozitif-os"
 Yeni CAF sürümünü aldıktan sonra `./scripts/sync.sh "$hedef"` ile planı inceleyin. `./scripts/sync.sh "$hedef" --apply` ile uygulayın. Profil belirtilmezse kurulu profil korunur. Profil değiştirmek için iki aşamada da `--profile` ekleyin.
 
 - Kurulum etkin kök talimat dosyasına `<!-- CAF:BEGIN -->` ve `<!-- CAF:END -->` arasında bir bölüm ekler. Proje kurallarınızı bu bölümün dışında tutun. Mevcut dosyanın önceki içeriği ve sonradan eklediğiniz dış metin korunur.
-- Dağıtım altı ajanı, sekiz beceriyi, seçilen `.caf/profile.md` dosyasını, standartları ve üç şablonu içerir. `.caf/manifest.json` sürümü, profili, dosya özetlerini ve talimat bölümünün özetini saklar. Ekip içinde eşitlemek için manifesti de dağıtımla birlikte sürüm kontrolünde tutun.
+- Dağıtım altı ajanı, dokuz beceriyi, seçilen `.caf/profile.md` dosyasını, standartları ve üç şablonu içerir. `.caf/manifest.json` sürümü, profili, dosya özetlerini ve talimat bölümünün özetini saklar. Ekip içinde eşitlemek için manifesti de dağıtımla birlikte sürüm kontrolünde tutun.
 - Kurucu mevcut `.codex/config.toml` dosyasını değiştirmez. Kapalı ajanlar, bilinen ad çakışmaları, değişmiş yönetilen dosyalar ve hedef yollardaki sembolik bağlantılar yazmayı durdurur. Denetim proje köküyle sınırlıdır. Bağlı üçüncü taraf becerileri, farklı YAML biçimleri veya üst dizin ayarları ayrıca incelenmelidir.
 - Yerel değişiklikte otomatik üzerine yazma yoktur. Çakışan dosyayı kurulu sürümle karşılaştırın. Projeye özgü kuralları CAF bölümü dışına, özel becerileri farklı isimli bir klasöre alın. Eski yönetilen içeriği geri yükledikten sonra önizlemeyi yineleyin.
 - Üzerine yazılacak dosyalar önce `.caf/backups/caf-…/` altında göreli yollarıyla yedeklenir. Yedekleri paylaşmayın. Yakalanan yazma hatasında araç yaptığı dosya değişikliklerini geri almaya çalışır. Güç kaybına karşı proje yedeğinizi ayrıca koruyun.
@@ -90,6 +96,7 @@ Yeni CAF sürümünü aldıktan sonra `./scripts/sync.sh "$hedef"` ile planı in
 
 | Beceri | Örnek görev |
 | --- | --- |
+| `$caf-update` | Kişisel kurulumu ve otomatik kontrolün durumunu bildir. |
 | `$caf-init` | Yeni proje için kuralları, profili ve ilk sürüm planını hazırla. |
 | `$caf-ui-audit` | Medya ekranındaki klavye akışını incele. Dosyaları değiştirmeden sorunları önceliklendir. |
 | `$caf-ui-redesign` | Filtreleri masaüstünde sol panele, mobilde açılır panele taşı. Seçimi koru. |
@@ -124,5 +131,5 @@ Her görev için bütün ajanları çalıştırmak gerekmez. Ajan sayısını ü
 
 - `./scripts/validate.sh` kaynakları ve geçici projelerde dağıtım davranışını sınar. [CI](.github/workflows/validate.yml) aynı komutu macOS ve Linux için tanımlar.
 - `python3 tests/codex_smoke.py` yerel Git ve Codex CLI ile isteğe bağlı yükleme kontrolü yapar. Geçici bir Codex ana dizini ve test projesi kullanır.
-- [Değerlendirme yöntemi](evals/README.md) sekiz örnek görevle çıktı kalitesini ölçmek içindir.
+- [Değerlendirme yöntemi](evals/README.md) dokuz örnek görevle çıktı kalitesini ölçmek içindir.
 - [Doğrulama raporu](docs/validation.md) ve [sürüm geçmişi](CHANGELOG.md) doğrulama kapsamını açıklar.

@@ -32,10 +32,10 @@ with tempfile.TemporaryDirectory() as tmp:
     print(codex("--version").stdout.strip())
     prompt = codex("debug", "prompt-input").stdout
     skills = list((project / ".agents/skills").glob("caf-*"))
-    check(len(skills) == 8 and all(s.name in prompt for s in skills)
-          and str(project / ".agents/skills/caf-init/SKILL.md") in prompt, "Eksik beceri")
+    check(len(skills) == 9 and all(s.name in prompt for s in skills)
+          and all(str(s / "SKILL.md") in prompt for s in skills), "Eksik beceri")
     check("Celebigil Agent Framework" in prompt, "Talimat bloğu bulunamadı")
-    print("Talimat bloğu ve sekiz beceri Codex bağlamında bulundu.")
+    print("Talimat bloğu ve dokuz beceri Codex bağlamında bulundu.")
 
     def parse():
         return codex("app-server", "--strict-config", "--stdio").stderr
@@ -68,4 +68,4 @@ with tempfile.TemporaryDirectory() as tmp:
         agent.write_text("invalid")
     diagnostics = parse()
     check(all(a.name in diagnostics for a in agents), "Kişisel ajan taraması doğrulanamadı")
-    print("Proje dışında kişisel talimat, sekiz beceri ve altı ajan doğrulandı.")
+    print("Proje dışında kişisel talimat, dokuz beceri ve altı ajan doğrulandı.")

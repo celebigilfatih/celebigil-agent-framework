@@ -16,3 +16,5 @@
 `caf-init` deneyi için boş dizin ve kurulu proje sonuçlarını ayrı kaydedin. Boş dizin denemesinde CAF koşulunu geçici kişisel kurulumla hazırlayın. Böylece hedefteki dosyaları beceri oluşturur. Kurulu proje denemesinde `generic` profili, bir yerel kural ve tamamlanmış bir plan adımı kullanın. İkinci isteği ilkinden kalan dosyalar üzerinde çalıştırın ve dosya özetlerini karşılaştırın. Kurulumun olmadığı koşulda yalnız o ortama uygulanabilen ölçütleri karşılaştırın.
 
 İlk önerilen pilot Pozitif OS medya ekranındaki klavye odağı incelemesidir. Önce gözlem sonuçlarını karşılaştırın. Kapsamlı dağıtım kararını gerçek görev verileri üzerinden verin.
+
+`caf-update` için geçici bir kişisel kurulum ve denetimli GitHub yanıtları kullanın. Canlı zamanlayıcı çalıştırmayın. Kontrol, uygulama ve zamanlama taleplerini ayrı değerlendirin. Yeni ana sürüm, eksik CI ve yerel değişiklikte yazma olmadığını doğrulayın.

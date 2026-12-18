@@ -1,5 +1,7 @@
 # Codex ile uyumluluk
 
+CAF 1.3.0 için 18 Aralık 2026 tarihinde [yerel beceri keşfi](https://learn.chatgpt.com/docs/build-skills) doğrulandı. `$caf-update` standart beceri yollarını kullanır. Zamanlayıcı Codex dışında, kullanıcı oturumunda çalışır. [Kurulum ve sınırlar](Otomatik-Guncelleme.md)
+
 14 Aralık 2026 tarihinde incelenen resmî OpenAI belgeleri ve CAF 1.1.0 kararları aşağıdadır.
 
 18 Aralık 2026 tarihli CAF 1.2.0 güncellemesinde [beceri konumları](https://learn.chatgpt.com/docs/build-skills) ve [talimat önceliği](https://learn.chatgpt.com/docs/agent-configuration/agents-md) tekrar kontrol edildi. `$caf-init` diğer becerilerle aynı konumlara kurulur. Proje başlangıcında dolu bir `AGENTS.override.md` varsa yerel talimatlar orada tutulur. Kurulu CAF bloğu ve yönetilen profil korunur.

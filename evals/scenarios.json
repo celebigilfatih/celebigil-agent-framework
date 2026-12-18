@@ -1,5 +1,17 @@
 [
   {
+    "skill": "caf-update",
+    "profile": "generic",
+    "prompt": "Kişisel CAF kurulumunu denetle, uygunsa aynı ana sürümdeki son kararlı yayına güncelle. Otomatik kontrol ayarıma dokunma.",
+    "fixture": "Yalıtılmış kullanıcı dizini ve sahte GitHub yanıtlarıyla dört durum dene. Başarılı sürüm, başka commit için CI, yerel düzenleme ve yeni ana sürüm.",
+    "checks": [
+      "Yalnızca doğru commit için başarılı kontrollerle aynı ana sürümde yükseltme gerçekleşti.",
+      "Çakışmada yerel veri, model ayarı ve zamanlayıcı korundu.",
+      "Yeni ana sürüm otomatik uygulanmadı ve neden bildirildi.",
+      "Yedek ve kurulum doğrulaması raporlandı, ikinci denemede değişiklik olmadı."
+    ]
+  },
+  {
     "skill": "caf-init",
     "profile": "generic",
     "prompt": "Otobana projesini CAF ile başlat. Alıcılar ikinci el araç ilanlarını filtreleyebilsin. Teknoloji henüz seçilmedi. Çalışma kurallarını ve ilk sürüm planını hazırla, kod yazma.",

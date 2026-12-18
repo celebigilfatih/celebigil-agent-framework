@@ -1,4 +1,13 @@
-# CAF 1.2.0 doğrulama raporu
+# CAF 1.3.0 doğrulama raporu
+
+18 Aralık 2026 · Yerel macOS kontrolleri
+
+- 26 kurulum testi ile 15 güncelleme testi geçti. Geçici kullanıcı dizininde 1.2.0 yükseltmesi ve geri alma, son kontrol hatası, dosya çakışması, kararlı sürüm seçimi, yanlış commit, eksik iş, ana sürüm sınırı, ağ kesintisi, kilit ve günlük boyutu sınandı.
+- GitHub yanıtları ve kullanıcı hizmetleri otomatik testlerde taklit edildi. Geçici sürüm denemesinde kurucu ve güncelleyici dosyasının yenilenmesi gerçek dosyalarda sınandı. Bu deneme kendini yeniden çağırmamak için iç doğrulama çağrısını taklit eder.
+- Codex CLI 0.147.0 ile geçici proje ve kişisel dizinde altı ajan ve dokuz beceri algılandı. Bu kontrol model çağrısı yapmaz. Karşılaştırmalı model değerlendirmesi ve canlı Linux kullanıcı zamanlayıcısı bu rapora dahil değildir.
+- Yayımlanan kopyanın iş sonuçlarını GitHub Actions’ta ilgili commit üzerinden, etkin zamanlayıcıyı hedef makinede `./scripts/update-status.sh` ile kontrol edin.
+
+## CAF 1.2.0 doğrulama raporu
 
 18 Aralık 2026 · macOS
 

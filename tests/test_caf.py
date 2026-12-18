@@ -51,9 +51,9 @@ class Distribution(unittest.TestCase):
         state = json.loads((self.root / caf.STATE).read_bytes())
         self.assertEqual(state["version"], (ROOT / "VERSION").read_text().strip())
         self.assertEqual(state["profile"], "pozitif-os")
-        self.assertEqual(len(state["files"]), 31)
+        self.assertEqual(len(state["files"]), 33)
         self.assertEqual(len(list((self.root / caf.AGENTS).glob("*.toml"))), 6)
-        self.assertEqual(len(list((self.root / caf.SKILLS).glob("*/SKILL.md"))), 8)
+        self.assertEqual(len(list((self.root / caf.SKILLS).glob("*/SKILL.md"))), 9)
         self.assertIn(".agents/skills/caf-init/SKILL.md", state["files"])
         for rel, expected in state["files"].items():
             self.assertEqual(caf.digest((self.root / rel).read_bytes()), expected)
@@ -272,7 +272,7 @@ class GlobalInstallation(unittest.TestCase):
         self.assertEqual((backup / caf.CONFIG).stat().st_mode & 0o777, 0o600)
         self.assertEqual((backup / caf.CONFIG).read_bytes(), config)
         self.assertEqual((backup / ".codex/AGENTS.md").read_bytes(), guide)
-        self.assertEqual(len(manifest["files"]), 30)
+        self.assertEqual(len(manifest["files"]), 33)
         self.assertIn("Değişiklik yok", self.run_global("--apply"))
         self.assertEqual(len(list(backup.parent.iterdir())), 1)
         self.cfg.write_bytes(config + b"# new setting\n")
@@ -285,7 +285,6 @@ class GlobalInstallation(unittest.TestCase):
         self.assertFalse(any((self.home / f).exists() for f in manifest["files"]))
 
     def install_110(self):
-        old = [name for name in caf.WORKFLOWS if name != "init"]
         source = caf.source
 
         def old_source(rel):
@@ -293,7 +292,7 @@ class GlobalInstallation(unittest.TestCase):
                 return "Previous personal defaults"
             return source(rel)
 
-        with patch.object(caf, "WORKFLOWS", old), patch.object(caf, "source", old_source):
+        with patch.object(caf, "source", old_source):
             caf.personal_install(self.home, "1.1.0", True, False)
         self.assertEqual(len(json.loads(self.state.read_bytes())["files"]), 28)
 

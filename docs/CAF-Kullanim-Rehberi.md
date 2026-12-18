@@ -1,6 +1,6 @@
 # CAF kullanım rehberi
 
-**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber CAF 1.2.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
+**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber CAF 1.3.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
 
 ### Yeni projeyi başlatmak
 
@@ -30,6 +30,7 @@ Belirli bir çalışma biçimi istiyorsan mesajın başına aşağıdaki adlarda
 
 | İhtiyacın | Sohbete yaz | Beklenen çıktı |
 | --- | --- | --- |
+| CAF sürümünü güncellemek | $caf-update | Kişisel kurulum ve zamanlayıcı durumu |
 | Projeyi başlatmak | $caf-init | Kurallar, profil ve yol haritası |
 | Ekranı incelemek | $caf-ui-audit | Öncelikli bulgular |
 | Görsel ayrıntıları düzeltmek | $caf-ui-polish | Mevcut düzende iyileştirme |
@@ -95,6 +96,12 @@ Aşağıdaki senaryoları kendi projenin ekran adları ve iş kurallarıyla uyar
 
 **Yayın kararında** commit kimliğini ve açık kalan kontrolleri ara. Önceki sürümün başarılı testi bu sürüm için yeterli kanıt sağlamaz.
 
+### Kişisel CAF güncellemesi
+
+> $caf-update Kişisel CAF sürümünü kontrol et. Uygun kararlı sürüm varsa güncelle. Zamanlayıcı tercihimi koru.
+
+Otomatik kontrolü açmak için “$caf-update Otomatik güncellemeyi etkinleştir” yaz. Kapatmak için “$caf-update Otomatik güncellemeyi kapat” yaz. Her iki işlem de kişisel kurulumu hedefler.
+
 ## Uzman ajanlarla işi paylaşmak
 
 **Beceri** görevin nasıl ele alınacağını tarif eder. **Ajan** sınırlarını belirlediğin bir işi üstlenir. Örneğin `$caf-debug` hata araştırma yöntemini seçer. `caf_qa` ise düzeltmenin işe yarayıp yaramadığını bağımsız olarak kontrol edebilir.
@@ -152,8 +159,8 @@ cd ~/Dev/celebigil-agent-framework
 
 ### Güncelleme ve geri alma
 
-GitHub’a gönderilen değişiklikler kişisel kuruluma otomatik kopyalanmaz. CAF kaynağını güncelledikten sonra önce yukarıdaki önizlemeyi incele. Beklediğin değişiklikler listeleniyorsa aynı dizinde `./scripts/global.sh --apply` çalıştır.
+Zamanlayıcı yalnızca doğrulanmış kararlı yayınları uygular. CAF kaynağını güncelledikten sonra önce yukarıdaki önizlemeyi incele. Beklediğin değişiklikler listeleniyorsa aynı dizinde `./scripts/global.sh --apply` çalıştır.
 
-Geri dönüşü önce `./scripts/global.sh --restore --dry-run` ile incele. Son kurulumu geri almaya karar verirsen `./scripts/global.sh --restore --apply` kullan. Yedekler `~/.codex/caf-backups/` altında kalır. Bu işlem `config.toml` dosyasını değiştirmez.
+Geri almadan önce zamanlayıcıyı kapat. Geri dönüşü önce `./scripts/global.sh --restore --dry-run` ile incele. Son kurulumu geri almaya karar verirsen `./scripts/global.sh --restore --apply` kullan. Yedekler `~/.codex/caf-backups/` altında kalır. Bu işlem `config.toml` dosyasını değiştirmez.
 
 **Yetkiyi açıkça belirt.** Commit, push ve canlıya yayın için hangi işlemlere izin verdiğini yaz. Bir yayın incelemesi dağıtım izni vermez. [CAF kurulum notları](https://github.com/celebigilfatih/celebigil-agent-framework#readme) daha ayrıntılı bilgi içerir.

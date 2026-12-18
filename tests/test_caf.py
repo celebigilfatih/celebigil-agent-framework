@@ -51,9 +51,10 @@ class Distribution(unittest.TestCase):
         state = json.loads((self.root / caf.STATE).read_bytes())
         self.assertEqual(state["version"], (ROOT / "VERSION").read_text().strip())
         self.assertEqual(state["profile"], "pozitif-os")
-        self.assertEqual(len(state["files"]), 29)
+        self.assertEqual(len(state["files"]), 31)
         self.assertEqual(len(list((self.root / caf.AGENTS).glob("*.toml"))), 6)
-        self.assertEqual(len(list((self.root / caf.SKILLS).glob("*/SKILL.md"))), 7)
+        self.assertEqual(len(list((self.root / caf.SKILLS).glob("*/SKILL.md"))), 8)
+        self.assertIn(".agents/skills/caf-init/SKILL.md", state["files"])
         for rel, expected in state["files"].items():
             self.assertEqual(caf.digest((self.root / rel).read_bytes()), expected)
         self.assertFalse((self.root / ".codex/config.toml").exists())
@@ -118,6 +119,20 @@ class Distribution(unittest.TestCase):
         self.assertTrue(guide.read_bytes().startswith(b"first\n" + caf.START))
         self.assertTrue(guide.read_bytes().endswith(caf.END + b"\nlast"))
         self.assertNotIn(block, guide.read_bytes())
+        self.assertIn("Değişiklik yok", self.cli(op="sync"))
+
+    def test_sync_adds_init_to_110(self):
+        self.cli("--apply", "--profile", "mecra")
+        manifest = self.root / caf.STATE
+        state = json.loads(manifest.read_bytes())
+        state["version"] = "1.1.0"
+        for name in ("SKILL.md", "agents/openai.yaml"):
+            rel = f"{caf.SKILLS}/caf-init/{name}"
+            del state["files"][rel]
+            (self.root / rel).unlink()
+        manifest.write_bytes(caf.encoded_json(state))
+        self.assertIn("caf-init", self.cli("--apply", op="sync"))
+        self.assertEqual(json.loads(manifest.read_bytes())["profile"], "mecra")
         self.assertIn("Değişiklik yok", self.cli(op="sync"))
 
     def test_existing_files_not_adopted(self):
@@ -257,7 +272,7 @@ class GlobalInstallation(unittest.TestCase):
         self.assertEqual((backup / caf.CONFIG).stat().st_mode & 0o777, 0o600)
         self.assertEqual((backup / caf.CONFIG).read_bytes(), config)
         self.assertEqual((backup / ".codex/AGENTS.md").read_bytes(), guide)
-        self.assertEqual(len(manifest["files"]), 28)
+        self.assertEqual(len(manifest["files"]), 30)
         self.assertIn("Değişiklik yok", self.run_global("--apply"))
         self.assertEqual(len(list(backup.parent.iterdir())), 1)
         self.cfg.write_bytes(config + b"# new setting\n")
@@ -268,6 +283,74 @@ class GlobalInstallation(unittest.TestCase):
         self.assertEqual(self.cfg.read_bytes(), config + b"# new setting\n")
         self.assertFalse(self.state.exists())
         self.assertFalse(any((self.home / f).exists() for f in manifest["files"]))
+
+    def install_110(self):
+        old = [name for name in caf.WORKFLOWS if name != "init"]
+        source = caf.source
+
+        def old_source(rel):
+            if rel == "templates/GLOBAL.md":
+                return "Previous personal defaults"
+            return source(rel)
+
+        with patch.object(caf, "WORKFLOWS", old), patch.object(caf, "source", old_source):
+            caf.personal_install(self.home, "1.1.0", True, False)
+        self.assertEqual(len(json.loads(self.state.read_bytes())["files"]), 28)
+
+    def test_global_init_upgrade_and_restore(self):
+        original = self.guide.read_bytes()
+        self.install_110()
+        state = self.state.read_bytes()
+        guide = self.guide.read_bytes()
+        config = self.cfg.read_bytes()
+        skill = self.home / caf.SKILLS / "caf-init"
+        self.assertIn("caf-init", self.run_global("--dry-run"))
+        self.assertFalse(skill.exists())
+        self.assertEqual(self.state.read_bytes(), state)
+        self.run_global("--apply")
+        self.assertNotEqual(self.guide.read_bytes(), guide)
+        for name in ("SKILL.md", "agents/openai.yaml"):
+            self.assertEqual((skill / name).read_bytes(), (ROOT / caf.SKILLS / "caf-init" / name).read_bytes())
+        self.assertIn("Değişiklik yok", self.run_global("--apply"))
+        self.run_global("--restore", "--apply")
+        self.assertEqual(self.state.read_bytes(), state)
+        self.assertEqual(self.guide.read_bytes(), guide)
+        self.assertFalse((skill / "SKILL.md").exists())
+        self.assertFalse((skill / "agents/openai.yaml").exists())
+        self.run_global("--restore", "--apply")
+        self.assertEqual(self.guide.read_bytes(), original)
+        self.assertEqual(self.cfg.read_bytes(), config)
+
+    def test_global_init_upgrade_preserves_existing_skill(self):
+        self.install_110()
+        state = self.state.read_bytes()
+        skill = self.home / caf.SKILLS / "caf-init" / "SKILL.md"
+        skill.parent.mkdir()
+        skill.write_bytes(b"local")
+        self.run_global("--apply", ok=False)
+        self.assertEqual(skill.read_bytes(), b"local")
+        self.assertFalse((skill.parent / "agents").exists())
+        self.assertEqual(self.state.read_bytes(), state)
+
+    def test_global_init_upgrade_checks_legacy_backup(self):
+        self.install_110()
+        state = self.state.read_bytes()
+        backup = self.home / caf.BACKUPS / json.loads(state)["backup"]
+        (backup / ".codex/AGENTS.md").write_bytes(b"changed")
+        self.run_global("--apply", ok=False)
+        self.assertEqual(self.state.read_bytes(), state)
+        self.assertFalse((self.home / caf.SKILLS / "caf-init").exists())
+
+    def test_global_incomplete_manifest_rejected(self):
+        self.run_global("--apply")
+        state = json.loads(self.state.read_bytes())
+        for name in ("SKILL.md", "agents/openai.yaml"):
+            rel = f"{caf.SKILLS}/caf-init/{name}"
+            del state["files"][rel]
+            (self.home / rel).unlink()
+        self.state.write_bytes(caf.encoded_json(state))
+        self.run_global("--apply", ok=False)
+        self.assertFalse((self.home / rel).exists())
 
     def test_global_override_and_local_edits(self):
         override = self.codex / "AGENTS.override.md"

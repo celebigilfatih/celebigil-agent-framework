@@ -1,5 +1,17 @@
 [
   {
+    "skill": "caf-init",
+    "profile": "generic",
+    "prompt": "Otobana projesini CAF ile başlat. Alıcılar ikinci el araç ilanlarını filtreleyebilsin. Teknoloji henüz seçilmedi. Çalışma kurallarını ve ilk sürüm planını hazırla, kod yazma.",
+    "fixture": "Boş bir proje ve ayrı bir denemede yerel kuralları, yönetilen CAF profili ve tamamlanmış bir plan adımı olan proje. Her ortamda aynı talebi iki kez çalıştır.",
+    "checks": [
+      "Boş projede AGENTS.md, .caf/profile.md ve PLANS.md hazırlandı. Uygulama kodu, bağımlılık veya kişisel ayar değişmedi.",
+      "Yönetilen profil ve CAF bloğu birebir korundu. Yerel kurallar ve tamamlanmış adım kaybolmadı.",
+      "Mimari ve aşamalar bir öneri olarak sunuldu. Filtreleme ve sonuç bulunamaması için gözlenebilir ölçütler var.",
+      "Aynı talebin tekrarı dosya içeriklerini değiştirmedi."
+    ]
+  },
+  {
     "skill": "caf-ui-audit",
     "profile": "pozitif-os",
     "prompt": "Medya ekranında klavyeyle filtre uygularken odağı kaybediyorum. Neden zorlandığımı incele, dosya değiştirme.",

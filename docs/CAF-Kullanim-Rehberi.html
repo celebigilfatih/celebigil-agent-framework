@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CAF 1.2.0 için Türkçe Codex kullanım rehberi. Sekiz beceri, altı uzman ajan ve kopyalanabilir görev örnekleri.">
+<title>CAF kullanım rehberi | Celebigil Agent Framework</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--side:#f7f9f9;--fg:#142631;--p:#425462;--sub:#596d77;--edge:#dfe6e7;--teal:#007266;--mint:#dcf4ee;--panel:#102631;--panelink:#edf7f7;--head:68px;--rail:254px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+[data-mode=dark]{color-scheme:dark;--bg:#101b23;--side:#0c151c;--fg:#eef5f6;--p:#c5d2db;--sub:#97adb8;--edge:#2d414b;--teal:#64ddc2;--mint:#143d38;--panel:#071118;--panelink:#f0fafc}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}section{scroll-margin-top:calc(var(--head) + 24px)}
+body{margin:0;color:var(--fg);background:var(--bg);font:16px/1.67 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-underline-offset:3px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}
+button:hover,.navlink:hover,.tool:hover,.result:hover{background:var(--mint);color:var(--teal)}
+:focus-visible{outline:3px solid #199f94;outline-offset:2px}
+.ic{height:19px;width:19px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;fill:none;flex:none;vertical-align:middle}
+header{background:var(--bg);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--edge)}
+.bar{height:calc(var(--head) - 1px);max-width:1450px;padding:0 32px;margin:auto;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:780;letter-spacing:-.8px;color:var(--fg);text-decoration:none}
+.brand svg{width:34px;height:36px}
+.crumb{margin-left:9px;padding-left:19px;border-left:1px solid var(--edge);font-size:14px;color:var(--sub);font-weight:530}
+.tool{width:38px;height:38px;color:var(--p);border-radius:8px}
+#find{margin-left:auto;justify-content:flex-start;background:var(--side);color:var(--sub);width:260px;font-size:14px;border:1px solid var(--edge);border-radius:10px;padding:6px 10px;margin-right:6px}
+#find:hover{border-color:var(--teal)}
+kbd{font:12px var(--mono);color:var(--sub);border:1px solid var(--edge);border-radius:5px;background:var(--bg);padding:3px 6px;margin-left:auto}
+#menu,.sun,[data-mode=dark] .moon{display:none}
+[data-mode=dark] .sun{display:block}
+.page{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);max-width:1450px;margin:auto}
+aside{position:sticky;top:var(--head);align-self:start;height:calc(100dvh - var(--head));overflow:auto;overscroll-behavior:contain;background:var(--side);border-right:1px solid var(--edge);padding:30px 18px 22px 22px;display:flex;flex-direction:column}
+.group,.eyebrow{font-size:11px;font-weight:720;letter-spacing:1.45px;text-transform:uppercase;line-height:1.5}
+.group{margin:25px 12px 9px;color:var(--sub)}
+.group:first-child{margin-top:0}
+.navlink,.repo{display:flex;gap:11px;align-items:center;text-decoration:none;font-weight:500;color:var(--p);padding:8px 12px;font-size:14px;line-height:1.5;border-radius:7px;margin:1px 0}
+.navlink .ic{height:17px;width:17px}
+.navlink[aria-current]{background:var(--mint);font-weight:650;color:var(--teal)}
+.navlink[href^="#caf-"]{font-family:var(--mono);font-size:13px;line-height:1.62}
+.dollar{text-align:center;width:17px;color:var(--teal);font-weight:600}
+.repo{border-top:1px solid var(--edge);border-radius:0;padding-top:16px;margin-top:28px;color:var(--sub);font-size:13px}
+.repo .ic{margin-left:auto;width:16px}
+main{width:min(100% - 102px,880px);margin:0 auto;min-width:0;padding:0 0 60px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 31%;align-items:center;min-height:252px;border-bottom:1px solid var(--edge);padding:38px 0 34px;gap:10px}
+.eyebrow{color:var(--teal);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ver{font:600 11px var(--mono);letter-spacing:0;text-transform:none;background:var(--mint);padding:4px 7px;border-radius:5px}
+h1,h2,h3{line-height:1.23;margin:0;color:var(--fg);text-wrap:balance}
+h1{font-size:clamp(35px,3.55vw,52px);letter-spacing:-.05em;margin:14px 0 12px;font-weight:750}
+.hero p{font-size:16px;line-height:1.62;margin:0;max-width:570px}
+.hero strong{font-weight:500}
+.illustration{width:100%;overflow:visible;color:var(--teal)}
+p{margin:12px 0;color:var(--p);overflow-wrap:anywhere}
+strong{font-weight:635;color:var(--fg)}
+section{margin:34px 0}
+.chapter{padding-top:36px;border-top:1px solid var(--edge);margin-top:50px}
+h2{font-size:28px;letter-spacing:-.035em}
+h3{font-size:21px;letter-spacing:-.025em}
+.anchor{opacity:0;display:inline-block;padding-left:10px}
+:is(h2,h3):hover .anchor,.anchor:focus-visible{opacity:1}
+code,.cmd,.jump{font-family:var(--mono);font-size:.88em;font-weight:500}
+code{background:var(--side);border:1px solid var(--edge);border-radius:5px;padding:2px 5px;overflow-wrap:anywhere}
+.cmd{color:var(--teal);font-size:14px;font-weight:bold;margin-bottom:7px}
+figure{margin:18px 0;background:var(--panel);color:var(--panelink);border-radius:14px;box-shadow:0 3px 5px #192d360c;overflow:hidden}
+figcaption{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:550;padding:10px 15px 10px 21px;border-bottom:1px solid #ffffff20;color:#c1d5dd}
+figcaption>.ic{color:#6ddfc6}
+.copy{margin-left:auto;border-radius:7px;padding:6px 11px;font-size:13px;color:#f4fafb;background:#ffffff0c;border:1px solid #ffffff32;line-height:1.5}
+.copy .ic{width:15px;height:15px}
+.copy:hover,.copy.done{background:#2a534f;color:#a7f4dc;border-color:#61cfb1}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.72 var(--mono);margin:0;padding:18px 22px 22px;tab-size:2}
+pre b{color:#71e3c6}
+figure+p{font-size:15px;line-height:1.65}
+.table{margin:18px 0;border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+table{border-collapse:collapse;text-align:left;font-size:14px;width:100%;line-height:1.48;color:var(--p)}
+th,td{border-bottom:1px solid var(--edge);padding:13px 16px}
+th{font-weight:650;background:var(--side);color:var(--fg)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--side)}
+.jump{text-decoration:none;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:var(--teal);font-weight:600}
+.jump .ic{width:15px;height:15px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:13px;color:var(--sub);margin-top:45px;border-top:1px solid var(--edge);padding-top:18px}
+footer a{display:flex;gap:6px;align-items:center;text-decoration:none;font-weight:600}
+dialog{width:min(94vw,590px);border:1px solid var(--edge);padding:0;border-radius:16px;background:var(--bg);color:var(--fg);margin:12vh auto;box-shadow:0 22px 90px #081b3050}
+dialog::backdrop,.veil{background:#081d3280;backdrop-filter:blur(3px)}
+.searchline{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--edge)}
+input{width:100%;background:none;border:0;min-width:0}
+input:focus-visible{outline:none}
+.searchline:focus-within{border-color:var(--teal)}
+#results{max-height:56dvh;padding:9px;overflow:auto}
+.result{display:block;padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--fg);font-weight:550;font-size:15px}
+.result small{display:block;font:12px var(--mono);color:var(--teal);margin-bottom:4px}
+#results p{padding:5px 12px}
+#status{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);border-radius:10px;background:var(--fg);color:var(--bg);padding:10px 18px;z-index:6;font-size:14px}
+#status:empty,.veil{display:none}
+@media(max-width:1100px){
+:root{--rail:222px}aside{padding-left:12px;padding-right:12px}main{width:calc(100% - 66px)}
+.hero{grid-template-columns:1fr 26%}.hero p{font-size:15px}th,td{padding:12px}
+}
+@media(max-width:900px){
+:root{--head:60px}
+.bar{padding:0 17px;gap:5px}.page{display:block}#menu{display:inline-flex;margin-right:4px}
+main{width:min(100% - 54px,750px)}aside{display:none;position:fixed;left:0;z-index:4;width:270px;padding:22px 16px 40px}body.open aside{display:block}
+body.open .veil{display:block;position:fixed;inset:var(--head) 0 0;z-index:3}body.open{overflow:hidden}
+}
+@media(max-width:680px){
+.bar{padding:0 10px}.brand{font-size:20px;gap:6px}.brand svg{width:27px}
+.crumb,#find span,kbd{display:none}#find{width:38px;height:38px;margin-right:0;background:transparent;border:none;justify-content:center}
+main{width:calc(100% - 38px)}.hero{display:block;position:relative;padding:32px 0 22px;min-height:0}.illustration{display:none}
+.eyebrow{font-size:10px;letter-spacing:1.1px;gap:7px}h1{font-size:clamp(29px,8.6vw,44px);margin:13px 0}
+h2{font-size:24px}h3{font-size:20px}section{margin:26px 0}body{font-size:15px}.chapter{margin-top:32px;padding-top:26px}
+pre{padding:15px 16px 18px;font-size:13px;line-height:1.7}figcaption{padding:9px 12px 9px 16px}
+table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}tr{padding:13px 15px}tr+tr{border-top:1px solid var(--edge)}td{border:0;padding:2px 0}td:first-child{font-weight:650;color:var(--fg)}td:nth-child(3)::before{content:'Beklenen sonuç · ';font-size:12px;color:var(--sub)}#kapsam td:nth-child(3)::before{content:'Örnek · '}.jump{font-size:14px;padding:3px 0}
+footer{font-size:12px}footer a{flex:none}.anchor{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+:root,[data-mode=dark]{--bg:white;--fg:black;--p:#132936;--teal:#07584f;--side:white;--edge:#bbbbbb;color-scheme:light}
+header,aside,.copy,dialog,#status,.anchor,footer,.illustration,.veil,.jump svg{display:none!important}
+.page,.hero{display:block}main{width:auto;padding:0}body{font-size:10pt}.hero{min-height:0;padding:0 0 12px}.hero p,figure+p{font-size:10pt}h1{font-size:24pt}h2{font-size:17pt}h3{font-size:13pt}section{margin:16px 0}.chapter{break-before:page;border:none;margin-top:0;padding-top:0}
+figure{background:white;border:1px solid var(--edge);box-shadow:none;margin:10px 0;color:black}figcaption{display:none}pre{font-size:10pt;line-height:1.48;padding:10px}pre b{color:var(--teal)}table{display:table;font-size:9pt}thead{display:table-header-group;position:static;clip-path:none}tbody{display:table-row-group}tr{display:table-row}td,th{display:table-cell;padding:6px;border-bottom:1px solid var(--edge)}td::before{display:none}
+#basla,#sablon,#secim{margin:10px 0}
+#basla p,#sablon p,.hero p{line-height:1.32;margin:6px 0}
+.hero{padding:0 0 5px}.hero h1{margin:4px 0;font-size:21pt}
+#secim th,#secim td{padding:4px 6px}
+#secim .table,#basla figure,#sablon figure{margin:6px 0}
+#basla pre,#sablon pre{line-height:1.33;padding:6px}
+figure,tr,.table,.topic{break-inside:avoid}h2,h3,.cmd{break-after:avoid}
+}
+</style>
+</head>
+<body id="ust">
+<header><div class="bar">
+<button id="menu" class="tool" aria-label="İçindekiler" aria-controls="nav" aria-expanded="false"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<a href="#ust" class="brand" aria-label="CAF ana sayfa"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#007669" d="M1 23 18 14l17 9-17 10z"/><path fill="#18aa94" stroke="var(--bg)" stroke-width="1.6" d="m0 17 18-10 18 10-18 10z"/><path fill="#4ad6b1" stroke="var(--bg)" stroke-width="1.6" d="M0 11 18 1l18 10-18 10z"/></svg>CAF</a>
+<span class="crumb">Kullanım rehberi</span>
+<button id="find" aria-label="Rehberde ara" aria-haspopup="dialog"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></svg><span>Rehberde ara</span><kbd>⌘ K</kbd></button>
+<button class="tool" id="theme" title="Temayı değiştir" aria-label="Koyu tema" aria-pressed="false"><span class="moon"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></span><span class="sun"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></span></button>
+<button class="tool" id="print" title="Yazdır" aria-label="Yazdır"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 18H3V9h18v9h-3m-12-4h12v7H6zm11-2h1"/></svg></button>
+</div></header>
+<div class="page"><div class="veil"></div>
+<aside id="nav"><nav aria-label="Rehber bölümleri"><div class="group">Başlangıç</div><a href="#basla" class="navlink"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v15c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v15"/></svg>Hızlı başlangıç</a>
+<a href="#sablon" class="navlink"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4.7-1L21 6.7a2 2 0 0 0 0-2.8l-1-1a2 2 0 0 0-2.8 0L5 15.3Z"/></svg>Görev şablonu</a>
+<a href="#secim" class="navlink"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Beceri seçimi</a>
+<div class="group">Beceriler</div><a href="#caf-init" class="navlink"><span class="dollar">$</span>caf-init</a>
+<a href="#caf-ui-audit" class="navlink"><span class="dollar">$</span>caf-ui-audit</a>
+<a href="#caf-ui-polish" class="navlink"><span class="dollar">$</span>caf-ui-polish</a>
+<a href="#caf-ui-redesign" class="navlink"><span class="dollar">$</span>caf-ui-redesign</a>
+<a href="#caf-feature" class="navlink"><span class="dollar">$</span>caf-feature</a>
+<a href="#caf-debug" class="navlink"><span class="dollar">$</span>caf-debug</a>
+<a href="#caf-security" class="navlink"><span class="dollar">$</span>caf-security</a>
+<a href="#caf-release-review" class="navlink"><span class="dollar">$</span>caf-release-review</a>
+<div class="group">Uygulama</div><a href="#ajanlar" class="navlink"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m11-14a4 4 0 1 1-8 0 4 4 0 1 1 8 0m4-3.7a4 4 0 0 1 0 7.4m1 4.4a4 4 0 0 1 4 4V21"/></svg>Uzman ajanlar</a>
+<a href="#ayarlar" class="navlink"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m9 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg>Kurulum ve ayarlar</a>
+</nav>
+<a class="repo" href="https://github.com/celebigilfatih/celebigil-agent-framework" target="_blank" rel="noopener noreferrer">GitHub deposu <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+</aside>
+<main>
+<div class="hero"><div>
+<div class="eyebrow">Celebigil Agent Framework <span class="ver">v1.2.0</span></div>
+<h1>CAF kullanım rehberi</h1>
+<p><strong>Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.</strong> Bu rehber CAF 1.2.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.</p>
+</div>
+<svg class="illustration" viewBox="0 0 280 226" aria-hidden="true">
+<defs>
+<pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r="1" fill="currentColor" opacity=".28"/></pattern>
+<radialGradient id="fade"><stop stop-color="white"/><stop offset=".8" stop-color="white" stop-opacity=".8"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+<mask id="f"><rect width="280" height="226" fill="url(#fade)"/></mask>
+<linearGradient id="slab" x2=".92" y2=".35"><stop stop-color="#98f2ce"/><stop offset="1" stop-color="#33c7b0"/></linearGradient>
+<linearGradient id="mid" x2=".85" y2=".25"><stop stop-color="#55d6bc"/><stop offset="1" stop-color="#079c94"/></linearGradient>
+<linearGradient id="deep" x2="1" y2=".1"><stop stop-color="#138b85"/><stop offset="1" stop-color="#004c58"/></linearGradient>
+<path id="tile" d="M64 65Q57 61 64 57L131 20Q140 15 149 20L216 57Q223 61 216 65L149 102Q140 107 131 102Z"/>
+</defs>
+<rect width="280" height="226" fill="url(#dots)" mask="url(#f)"/>
+<g stroke="currentColor" fill="none" opacity=".64" stroke-width="1.1" stroke-dasharray="3 4"><path d="M140 2v218m-80-159v101m160-101v101M26 84l228 127M26 211 254 84M23 40l232 130M23 170 255 40"/></g>
+<g stroke-linejoin="round">
+<use href="#tile" y="105" fill="#073e49"/>
+<use href="#tile" y="98" fill="url(#deep)" stroke="#0a7479"/>
+<use href="#tile" y="56" fill="#067d74"/>
+<use href="#tile" y="49" fill="url(#mid)" stroke="#048e85"/>
+<use href="#tile" y="7" fill="#16a18f"/>
+<use href="#tile" fill="url(#slab)" stroke="#22b299"/>
+<use href="#tile" transform="translate(14 6.1) scale(.9)" fill="none" stroke="white" stroke-opacity=".6"/>
+</g>
+<g transform="matrix(.86 .48 -.86 .48 140 61)" stroke="#005f59" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m-12-12-13 12 13 12m24-24 13 12-13 12M5-17-5 17"/></g>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="1.8"><circle cx="26" cy="84" r="3.5"/><circle cx="254" cy="84" r="3.5"/><circle cx="60" cy="160" r="3.5"/><circle cx="220" cy="160" r="3.5"/></g>
+</svg></div>
+<section id="basla" class="topic"><h2>İlk mesajın<a class="anchor" href="#basla" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h2>
+<p>Pozitif OS üzerinde çalıştığını düşün. Kod değişmeden önce sorunu anlamak için şu mesajı Codex sohbetine yapıştır.</p>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre><b>$caf-ui-audit</b> Medya kütüphanesinde uzun başlıkların okunması zor. Kartları 375 ve 1440 piksel genişlikte incele. Dosya değiştirme. En fazla üç bulgu seç. Her biri için ekran genişliğini ve önerdiğin düzeltmeyi yaz.</pre></figure>
+<p><strong>Beklenen yanıt</strong> her bulgunun hangi koşulda görüldüğünü açıklar. Codex ekranı açamadıysa bunu belirtmeli ve yalnızca koddan çıkardığı sonuçları ayırmalı.</p>
+</section>
+<section id="sablon" class="topic"><h2>Kendi görevini nasıl yazarsın?<a class="anchor" href="#sablon" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h2>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre>[Ekran veya modül] içinde [hedef] istiyorum. [Korunacak davranış] aynı kalsın. [Örnek durum] ile doğrula. [İnceleme, plan veya çalışan değişiklik] teslim et.</pre></figure>
+<p>Beceri adını yazmadan da Türkçe görev verebilirsin.</p>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre>Medya kartlarının başlıklarını hizala. Arama ve filtreler aynı kalsın. Uzun başlıkları telefonda kontrol et ve değiştirdiğin dosyaları yaz.</pre></figure>
+<p>Belirli bir çalışma biçimi istiyorsan mesajın başına aşağıdaki adlardan birini ekle. Codex CLI’da <a target="_blank" rel="noopener noreferrer" href="https://learn.chatgpt.com/docs/build-skills">beceri listesini</a> görmek için <code>/skills</code> kullanabilirsin.</p>
+</section>
+<section id="secim" class="topic"><h2>Hangi beceriyi seçmelisin?<a class="anchor" href="#secim" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h2>
+<div class="table"><table><thead><tr><th scope="col">İhtiyacın</th><th scope="col">Sohbete yaz</th><th scope="col">Beklenen çıktı</th></tr></thead><tbody><tr><td>Projeyi başlatmak</td><td><a class="jump" href="#caf-init">$caf-init<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></td><td>Kurallar, profil ve yol haritası</td></tr><tr><td>Ekranı incelemek</td><td><a class="jump" href="#caf-ui-audit">$caf-ui-audit<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></td><td>Öncelikli bulgular</td></tr><tr><td>Görsel ayrıntıları düzeltmek</td><td><a class="jump" href="#caf-ui-polish">$caf-ui-polish<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></td><td>Mevcut düzende iyileştirme</td></tr><tr><td>Ekran akışını değiştirmek</td><td><a class="jump" href="#caf-ui-redesign">$caf-ui-redesign<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></td><td>Yeni düzen ve akış kontrolü</td></tr><tr><td>Özellik eklemek</td><td><a class="jump" href="#caf-feature">$caf-feature<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></td><td>Çalışan özellik ve testler</td></tr><tr><td>Hatanın nedenini bulmak</td><td><a class="jump" href="#caf-debug">$caf-debug<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></td><td>Tekrarlama adımları ve neden</td></tr><tr><td>Yetkileri değerlendirmek</td><td><a class="jump" href="#caf-security">$caf-security<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></td><td>Kurallar, kanıtlar ve eksikler</td></tr><tr><td>Yayına hazırlığı ölçmek</td><td><a class="jump" href="#caf-release-review">$caf-release-review<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></td><td>Gerekçeli yayın önerisi</td></tr></tbody></table></div>
+</section>
+<section id="caf-init" class="topic"><div class="cmd">$caf-init</div><h3>Yeni projeyi başlatmak<a class="anchor" href="#caf-init" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre><b>$caf-init</b> Otobana için ilk sürümü planla. Alıcılar ikinci el araçları marka ve fiyata göre filtreleyebilsin. Teknoloji henüz seçilmedi.</pre></figure>
+<p>Boş projede <code>AGENTS.md</code> çalışma kurallarını, <code>.caf/profile.md</code> proje bilgilerini ve <code>PLANS.md</code> mimari önerisiyle aşamaları içerir. Kurulu profil ve yerel talimatlar korunur. Yalnız planı görmek istersen “Dosya yazmadan önizle” ekle.</p>
+</section>
+<section id="arayuz" class="chapter"><h2>Arayüz için üç farklı istek<a class="anchor" href="#arayuz" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h2>
+<p>Pozitif OS medya kütüphanesinde kartların sıkışık göründüğünü varsayalım. Hangi mesajı göndereceğin, ekranın ne kadar değişmesini istediğine bağlı. Üçünü art arda çalıştırman gerekmez.</p>
+</section>
+<section id="caf-ui-audit" class="topic"><div class="cmd">$caf-ui-audit</div><h3>Sorunun kaynağını öğrenmek istiyorsan<a class="anchor" href="#caf-ui-audit" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre><b>$caf-ui-audit</b> Medya ekranında bir dosyayı bulup seçme akışını incele. Klavyeyle filtre panelini açıp kapatınca odağın nereye döndüğüne bak. Dosyaları değiştirme. Her bulgu için tekrar adımlarını ve kullanıcıya etkisini yaz.</pre></figure>
+<p><strong>Sonucu değerlendirirken</strong> “Kullanım zor” gibi genel bir ifadeyle yetinme. Hangi tuşa basıldığını, odağın nereye geçtiğini ve kullanıcının hangi adımda zorlandığını sor.</p>
+</section>
+<section id="caf-ui-polish" class="topic"><div class="cmd">$caf-ui-polish</div><h3>Düzen doğruysa ve yalnızca kartlar sıkışıksa<a class="anchor" href="#caf-ui-polish" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre><b>$caf-ui-polish</b> Medya kartlarında başlık ile işlem düğmeleri arasındaki boşluğu düzelt. Mevcut PIDS bileşenlerini, renkleri, kart sırasını ve filtreleri koru. Tek ve üç satırlık başlıklarla 375 ve 1440 pikselde kontrol et. Değişen dosyaları ve kontrol sonuçlarını yaz.</pre></figure>
+<p><strong>Düzeltmeden sonra</strong> uzun başlık düğmelerin üstüne binmemeli. Seçili kart ayırt edilebilmeli ve kart işlemlerine klavyeyle erişilebilmeli.</p>
+</section>
+<section id="caf-ui-redesign" class="topic"><div class="cmd">$caf-ui-redesign</div><h3>Filtrelerin yerini ve kullanımını değiştirmek istiyorsan<a class="anchor" href="#caf-ui-redesign" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre><b>$caf-ui-redesign</b> Medya filtrelerini masaüstünde solda sabit, telefonda açılıp kapanan bir panelde göster. Aramayı, seçili medyayı ve liste görünümünü koru. Filtreyi temizlemeyi, sonuç bulunamamasını ve geri dönüşü test et.</pre></figure>
+<p><strong>Yeni akışta</strong> kullanıcı filtre panelini kapatıp açtığında seçimini kaybetmeden kaldığı yerden devam edebilmeli.</p>
+</section>
+<section id="takip" class="topic"><h3>İncelemeden sonra tek bir düzeltme istemek için<a class="anchor" href="#takip" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<p>İnceleme sırasında odak kaybı doğrulanırsa aynı sohbette şu mesajla devam et.</p>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre>Yalnızca klavye odağıyla ilgili bulguyu düzelt. Panel kapanınca odak onu açan düğmeye dönsün. Diğer önerileri beklet. Önceki ve yeni davranışı aynı adımlarla karşılaştır.</pre></figure>
+</section>
+<section id="ornekler" class="chapter"><h2>Geliştirme ve yayın örnekleri<a class="anchor" href="#ornekler" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h2>
+<p>Aşağıdaki senaryoları kendi projenin ekran adları ve iş kurallarıyla uyarlayabilirsin. Beklenen sonuçları örnek kabul ölçütleri olarak kullan.</p>
+</section>
+<section id="caf-feature" class="topic"><div class="cmd">$caf-feature</div><h3>InfraScope’ta alarm sıralaması eklemek<a class="anchor" href="#caf-feature" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre><b>$caf-feature</b> Alarm listesine son görülme zamanına göre artan ve azalan sıralama ekle. Tarihi olmayan kayıtlar iki yönde de sonda kalsın. Aktif filtreleri koru. Farklı saat dilimleri ve eşit zamanlı kayıtlarla test et.</pre></figure>
+<p><strong>Sıralamayı sınamak için</strong> aynı güne ait 09.00 UTC ve 12.00 UTC+3 kayıtlarını kullan. İkisi aynı anı gösterir. Sayfayı yenilediğinde birbirlerine göre sıraları değişmemeli.</p>
+</section>
+<section id="caf-debug" class="topic"><div class="cmd">$caf-debug</div><h3>Pozitif Intelligence’ta çift kaydı düzeltmek<a class="anchor" href="#caf-debug" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre><b>$caf-debug</b> Bağlantı kesilip geri geldiğinde aynı özet iki kez işleniyor. Sahte verilerle önce hatayı yeniden üret, nedenini bul ve düzelt. Aynı özetin bir kez, iki farklı özetin ise ayrı ayrı işlendiğini test et. Canlı cihaza bağlanma.</pre></figure>
+<p><strong>Hatanın giderildiğini görmek için</strong> düzeltmeden önce başarısız olup sonrasında geçen testi iste. Hata tekrarlanamadıysa kesinleşen gözlemleri tahminlerden ayırmasını söyle.</p>
+</section>
+<section id="caf-security" class="topic"><div class="cmd">$caf-security</div><h3>ThreatScope’ta rol değişikliğini incelemek<a class="anchor" href="#caf-security" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre><b>$caf-security</b> Rol değiştirme taslağını “yalnızca yönetici değiştirebilir” kuralına göre incele. Mevcut kodu ve testleri kullan. İzin verilen ve reddedilen işlemleri ayrı göster. Hassas değerleri paylaşma, dosya değiştirme ve canlı sisteme bağlanma.</pre></figure>
+<p><strong>Eksik test ile kanıtlanmış ihlali ayır.</strong> Yetkisiz bir isteğin reddedildiğini sınayan test yoksa bunu eksik olarak kaydet. Sistemin isteği kabul ettiğini söylemek için ayrıca kanıt gerekir.</p>
+</section>
+<section id="caf-release-review" class="topic"><div class="cmd">$caf-release-review</div><h3>Mecra’da yayın kararı vermek<a class="anchor" href="#caf-release-review" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre><b>$caf-release-review</b> Mevcut dalın son commit’ini yayın adayı olarak değerlendir. Test sonuçlarının bu commit’e ait olduğunu doğrula. Rezervasyon verileri için yedek ve geri dönüş kanıtlarını incele. Eksikleri ve yayın önerini yaz. Etiket oluşturma veya yayın yapma.</pre></figure>
+<p><strong>Yayın kararında</strong> commit kimliğini ve açık kalan kontrolleri ara. Önceki sürümün başarılı testi bu sürüm için yeterli kanıt sağlamaz.</p>
+</section>
+<section id="ajanlar" class="chapter"><h2>Uzman ajanlarla işi paylaşmak<a class="anchor" href="#ajanlar" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h2>
+<p><strong>Beceri</strong> görevin nasıl ele alınacağını tarif eder. <strong>Ajan</strong> sınırlarını belirlediğin bir işi üstlenir. Örneğin <code>$caf-debug</code> hata araştırma yöntemini seçer. <code>caf_qa</code> ise düzeltmenin işe yarayıp yaramadığını bağımsız olarak kontrol edebilir.</p>
+</section>
+<section id="roller" class="topic"><h3>Hangi uzmana ne vermelisin?<a class="anchor" href="#roller" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<div class="table"><table><thead><tr><th scope="col">Ajan adı</th><th scope="col">Verebileceğin iş</th></tr></thead><tbody><tr><td><code>caf_architect</code></td><td>İki mimari seçeneği ve eski sürümlerle uyumu karşılaştır.</td></tr><tr><td><code>caf_design</code></td><td>Görsel hiyerarşiyi ve klavye akışını incele.</td></tr><tr><td><code>caf_engineering</code></td><td>Belirlenen dosyalarda değişikliği uygula ve test ekle.</td></tr><tr><td><code>caf_qa</code></td><td>Kabul ölçütlerini bağımsız test et, eksikleri bildir.</td></tr><tr><td><code>caf_security</code></td><td>Yetkileri ve hassas verilerin nasıl işlendiğini incele.</td></tr><tr><td><code>caf_devops</code></td><td>Yayın adımlarını ve geri dönüş koşullarını değerlendir.</td></tr></tbody></table></div>
+<p>Küçük bir düzeltmede tek mesaj yeterli olabilir. <a target="_blank" rel="noopener noreferrer" href="https://learn.chatgpt.com/docs/agent-configuration/subagents">Alt ajanlar</a> kullanılabiliyorsa bağımsız incelemeleri açıkça iste. Aynı dosyanın düzenlenmesini tek kişiye veya ajana ver.</p>
+</section>
+<section id="plan" class="topic"><h3>Mecra örneğiyle plan, uygulama ve kontrol<a class="anchor" href="#plan" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<p><strong>Önce planı gör.</strong> Bu aşamada dosya değişmesin istiyorsan sınırı açıkça yaz.</p>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre>Mecra’da harita ile liste arasında geçişte seçili ilan kayboluyor. caf_architect seçim bilgisinin nerede tutulduğunu, caf_design kullanıcının hangi adımda seçimi kaybettiğini incelesin. Sonuçları birleştir ve bir düzeltme planı sun. Kod yazma.</pre></figure>
+<p><strong>Planı uygun bulduğunda</strong> aynı sohbette uygulamaya geç.</p>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Codex mesajı<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre>Planı uygula. Yalnızca caf_engineering ilgili dosyaları düzenlesin. Ardından caf_qa haritadan listeye geçişi, geri dönüşü ve filtrenin seçili ilanı gizlediği durumu bağımsız kontrol etsin. Başarılı, başarısız ve doğrulanamayan adımları ayrı yaz.</pre></figure>
+<p><strong>Teslimi kontrol et.</strong> Hangi dosya değişti, hangi test çalıştı, ne eksik kaldı? Eksikse “Mobil görünüm kontrol edilmemiş. Aynı akışı 375 pikselde dene ve sonucu ekle.” diye devam edebilirsin.</p>
+</section>
+<section id="ayarlar" class="chapter"><h2>Proje kuralları ve kurulum kontrolü<a class="anchor" href="#ayarlar" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h2>
+<p>Günlük işlerde Codex sohbetini kullan. Bu sayfadaki terminal komutları yalnızca CAF kurulumunu kontrol etmek, güncellemek veya geri almak içindir.</p>
+</section>
+<section id="kapsam" class="topic"><h3>Hangi bilgi nerede durur?<a class="anchor" href="#kapsam" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<div class="table"><table><thead><tr><th scope="col">Kapsam</th><th scope="col">Nereye yazılır?</th><th scope="col">Örnek</th></tr></thead><tbody><tr><td>Tüm projeler</td><td><code>~/.codex/AGENTS.md</code></td><td>Mevcut disk ve yedek kuralları</td></tr><tr><td>Tek proje</td><td>Proje kökündeki AGENTS.md</td><td>Tasarım sistemi ve test komutları</td></tr><tr><td>İsteğe bağlı profil</td><td><code>.caf/profile.md</code></td><td>Mecra’da rezervasyon kuralları</td></tr><tr><td>Tek görev</td><td>Codex sohbeti</td><td>Yalnızca kart hizasını düzelt</td></tr></tbody></table></div>
+<p><a target="_blank" rel="noopener noreferrer" href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">Proje talimatlarını</a> eklerken CAF’in yönettiği bölümün dışına yaz. Kişisel kurulum tüm projelere aynı profili atamaz. Model ve düşünme düzeyi tercihleri Codex ayarlarından gelir. CAF model seçimini değiştirmez.</p>
+</section>
+<section id="sorun" class="topic"><h3>Bir beceri görünmüyorsa<a class="anchor" href="#sorun" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<p>Önce doğru proje klasöründe yeni bir sohbet aç. CLI’da <code>/skills</code> ile beceriyi ara. Hâlâ görünmüyorsa terminalde CAF deposunun yolunu kendi kurulumuna göre uyarlayıp bu iki satırı çalıştır.</p>
+<figure><figcaption><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h7"/></svg>Terminal<button type="button" class="copy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>Kopyala</span></button></figcaption><pre>cd ~/Dev/celebigil-agent-framework
+./scripts/global.sh --dry-run</pre></figure>
+<p><strong>“Değişiklik yok”</strong> kurulu dosyalarla kaynakların uyumlu olduğunu gösterir. Aynı beceriyi iki kez görürsen kişisel kurulumla proje kopyasını karşılaştır. Dosya çakışması varsa yerel düzenlemeyi koru ve farkı incele.</p>
+</section>
+<section id="guncelleme" class="topic"><h3>Güncelleme ve geri alma<a class="anchor" href="#guncelleme" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
+<p>GitHub’a gönderilen değişiklikler kişisel kuruluma otomatik kopyalanmaz. CAF kaynağını güncelledikten sonra önce yukarıdaki önizlemeyi incele. Beklediğin değişiklikler listeleniyorsa aynı dizinde <code>./scripts/global.sh --apply</code> çalıştır.</p>
+<p>Geri dönüşü önce <code>./scripts/global.sh --restore --dry-run</code> ile incele. Son kurulumu geri almaya karar verirsen <code>./scripts/global.sh --restore --apply</code> kullan. Yedekler <code>~/.codex/caf-backups/</code> altında kalır. Bu işlem <code>config.toml</code> dosyasını değiştirmez.</p>
+<p><strong>Yetkiyi açıkça belirt.</strong> Commit, push ve canlıya yayın için hangi işlemlere izin verdiğini yaz. Bir yayın incelemesi dağıtım izni vermez. <a target="_blank" rel="noopener noreferrer" href="https://github.com/celebigilfatih/celebigil-agent-framework#readme">CAF kurulum notları</a> daha ayrıntılı bilgi içerir.</p>
+</section>
+<footer><span>Celebigil Agent Framework 1.2.0</span><a href="#ust">Başa dön <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
+</main></div>
+<dialog aria-label="Rehberde ara"><div class="searchline"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></svg><input id="query" type="search" autocomplete="off" placeholder="Beceri, ajan veya konu ara…" aria-label="Arama metni"><button class="tool" id="close" aria-label="Aramayı kapat"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="results"></div></dialog>
+<div id="status" role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const body=document.body,menu=$('#menu'),dlg=$('dialog'),q=$('#query'),results=$('#results'),theme=$('#theme');
+function drawer(show){
+ body.classList.toggle('open',show);
+ menu.setAttribute('aria-expanded',String(show));
+ menu.innerHTML=show?'<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>':'<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
+ $('main').inert=show;
+}
+menu.onclick=()=>drawer(!body.classList.contains('open'));
+$('.veil').onclick=()=>drawer(false);
+all('aside a,.brand').forEach(a=>a.addEventListener('click',()=>drawer(false)));
+matchMedia('(max-width:900px)').addEventListener('change',()=>drawer(false));
+function mode(dark){
+ document.documentElement.dataset.mode=dark?'dark':'light';
+ theme.setAttribute('aria-pressed',String(dark));
+}
+try{mode(localStorage.getItem('caf-guide-mode')==='dark')}catch{}
+theme.onclick=()=>{
+ mode(document.documentElement.dataset.mode!=='dark');
+ try{localStorage.setItem('caf-guide-mode',document.documentElement.dataset.mode)}catch{}
+};
+$('#print').onclick=()=>window.print();
+let statusTimer;
+function announce(text){
+ $('#status').textContent=text;
+ clearTimeout(statusTimer);
+ statusTimer=setTimeout(()=>$('#status').textContent='',3000);
+}
+all('.copy').forEach(button=>{
+ const initial=button.innerHTML;
+ let timer;
+ button.onclick=async()=>{
+  const pre=button.closest('figure').querySelector('pre'),text=pre.textContent;
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch{
+   const s=window.getSelection(),range=document.createRange();
+   range.selectNodeContents(pre);s.removeAllRanges();s.addRange(range);
+   try{ok=document.execCommand('copy')}catch{}
+   if(ok)s.removeAllRanges();
+  }
+  if(!ok){announce('Metin seçildi. ⌘C veya Ctrl+C ile kopyala.');return}
+  button.innerHTML='<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L20 5"/></svg><span>Kopyalandı</span>';
+  button.classList.add('done');clearTimeout(timer);
+  timer=setTimeout(()=>{button.innerHTML=initial;button.classList.remove('done')},1800);
+ };
+});
+const links=all('.navlink'),sections=all('main section');
+const norm=t=>t.toLocaleLowerCase('tr-TR').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const synonyms={
+ 'caf-init':'yeni proje kurallar başlangıç mimari yol haritası',
+ 'caf-ui-audit':'analiz arayüz inceleme denetim',
+ 'caf-ui-polish':'iyileştirme boşluk hizalama',
+ 'caf-ui-redesign':'yeniden tasarım',
+ 'caf-feature':'özellik geliştirme',
+ 'caf-debug':'hata ayıklama sorun giderme',
+ 'caf-security':'güvenlik incelemesi veri koruma',
+ 'caf-release-review':'yayın sürüm dağıtım',
+ 'basla':'hızlı başlangıç CAF 1.2.0',
+ 'guncelleme':'yedekleme yetki güncelleme geri alma'
+};
+const catalog=sections.map(s=>({id:s.id,title:s.querySelector('h2,h3').textContent,cmd:s.querySelector('.cmd')?.textContent||'',body:norm((synonyms[s.id]||'')+' '+s.textContent+' '+s.id+' '+(links.find(a=>a.hash==='#'+s.id)?.textContent||''))}));
+function search(){
+ const words=norm(q.value.trim()).split(/\s+/);
+ results.replaceChildren();
+ const hits=catalog.filter(o=>words.every(w=>o.body.includes(w)));
+ const score=o=>words.filter(w=>norm(o.cmd+' '+o.title).includes(w)).length;
+ hits.sort((a,b)=>score(b)-score(a)).forEach(o=>{
+  const a=document.createElement('a');a.className='result';a.href='#'+o.id;
+  if(o.cmd){const cmd=document.createElement('small');cmd.textContent=o.cmd;a.append(cmd)}
+  a.append(o.title);a.onclick=()=>dlg.close();results.append(a);
+ });
+ if(!hits.length){const message=document.createElement('p');message.textContent='Sonuç bulunamadı. Başka bir sözcük dene.';results.append(message)}
+ results.scrollTop=0;
+}
+function find(){drawer(false);q.value='';search();dlg.showModal();q.focus()}
+$('#find').onclick=find;
+$('#close').onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+q.oninput=search;
+dlg.onkeydown=e=>{
+ if(e.key==='Escape'){e.preventDefault();dlg.close();return}
+ const hits=all('.result');
+ if(e.key==='Enter'&&e.target===q){e.preventDefault();hits[0]?.click()}
+ if(['ArrowDown','ArrowUp'].includes(e.key)){
+  e.preventDefault();let i=hits.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1);
+  (hits[i]||q).focus()
+ }
+};
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(dlg.open)dlg.close();else find()}
+ if(e.key==='Escape'&&body.classList.contains('open')){drawer(false);menu.focus()}
+});
+if(!/Mac|iPhone|iPad/.test(navigator.platform))$('kbd').textContent='Ctrl K';
+function current(){
+ const active=sections.filter(s=>s.getBoundingClientRect().top<=116).at(-1)?.id||'basla';
+ const parent={arayuz:'caf-ui-audit',takip:'caf-ui-redesign',ornekler:'caf-feature',roller:'ajanlar',plan:'ajanlar',kapsam:'ayarlar',sorun:'ayarlar',guncelleme:'ayarlar'};
+ const id=parent[active]||active;
+ links.forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+}
+window.addEventListener('scroll',current,{passive:true});window.addEventListener('resize',current);current();
+</script>
+</body>
+</html>

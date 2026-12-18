@@ -1,8 +1,24 @@
 # Celebigil Agent Framework
 
-**CAF 1.1.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
+**CAF 1.2.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
 
 > $caf-ui-polish Medya kartlarındaki başlıkları hizala. PIDS bileşenlerini ve filtre davranışını koru. 375 ve 1440 piksel genişlikte uzun başlıklarla kontrol et.
+
+Günlük kullanım için [etkileşimli HTML rehberini](docs/CAF-Kullanim-Rehberi.html) indirip tarayıcıda açın veya [Markdown sürümünü](docs/CAF-Kullanim-Rehberi.md) okuyun.
+
+Yeni bilgisayarda [GitHub üzerinden kurulum mesajını](docs/GitHub-Kurulum-Promptu.md) Codex’e gönderin.
+
+## Yeni projeyi başlatma
+
+Kişisel CAF kuruluysa hedef klasörü Codex’te açın. İlk mesajınızda projeyi, kullanıcıyı ve ilk hedefi yazın.
+
+> $caf-init Otobana, ikinci el araç arayanlar için bir ilan platformu. İlk sürümde alıcılar marka ve fiyatla filtreleme yapabilsin. Teknolojiye henüz karar vermedim.
+
+Boş projede [`$caf-init`](.agents/skills/caf-init/SKILL.md) çalışma kurallarını `AGENTS.md`, alan bilgisini `.caf/profile.md`, mimari önerisini ve aşamaların kabul ölçütlerini `PLANS.md` içinde hazırlar. Uygulama koduna başlamaz. Yalnız öneri almak için “Dosya yazmadan önizle” ekleyin. İlk geliştirme için plandaki hedefi `$caf-feature` ile isteyebilirsiniz.
+
+Mevcut projede etkin talimat dosyası ve varsa mevcut plan kullanılır. Kurucunun yönettiği profil ve CAF bloğu korunur. Projeye özgü bilgiler bloğun dışına yazılır. Aynı istek tekrarlandığında değişmeyen bölümler korunmalıdır.
+
+Ekip için tam proje kurulumu yapacaksanız önce aşağıdaki `install.sh` adımını tamamlayın. Kişisel kurulumla başlatılan projede sonradan tam kuruluma geçerken kurucu mevcut yerel `.caf/profile.md` dosyasını korur ve çakışma bildirir.
 
 ## Bu klasörde başlama
 
@@ -18,7 +34,7 @@ macOS veya Linux üzerinde POSIX kabuğu ve Python 3.11+ yeterlidir. Üçüncü 
 
 ## Kişisel Codex kurulumu · CAF-002
 
-Bu Mac veya Linux hesabındaki projelerde aynı altı ajanı ve yedi beceriyi kullanmak için CAF kökünden çalıştırın. Kurucu standart `~/.codex` dizinini bekler. Önizleme dosya yazmaz.
+Bu Mac veya Linux hesabındaki projelerde aynı altı ajanı ve sekiz beceriyi kullanmak için CAF kökünden çalıştırın. Kurucu standart `~/.codex` dizinini bekler. Önizleme dosya yazmaz.
 
 ```sh
 ./scripts/global.sh --dry-run
@@ -32,7 +48,7 @@ Son komut değişiklik kalmadığını bildirmelidir. Yeni bir Codex oturumunda 
 | --- | --- |
 | `~/.codex/AGENTS.md` | Mevcut metne eklenen [kişisel CAF bölümü](templates/GLOBAL.md). Dolu `AGENTS.override.md` varsa bölüm oraya eklenir. |
 | `~/.codex/agents/` | Altı `caf_*` ajanı |
-| `~/.agents/skills/` | Yedi `caf-*` becerisi |
+| `~/.agents/skills/` | Sekiz `caf-*` becerisi |
 | `~/.codex/caf/` | Standartlar, şablonlar ve kurulumun SHA-256 özetlerini içeren manifest |
 | `~/.codex/caf-backups/` | İşlem öncesi mevcut dosyalar, etkin talimatlar ve varsa `config.toml` kopyası |
 
@@ -64,7 +80,7 @@ hedef="/tam/yol/pozitif-os"
 Yeni CAF sürümünü aldıktan sonra `./scripts/sync.sh "$hedef"` ile planı inceleyin. `./scripts/sync.sh "$hedef" --apply` ile uygulayın. Profil belirtilmezse kurulu profil korunur. Profil değiştirmek için iki aşamada da `--profile` ekleyin.
 
 - Kurulum etkin kök talimat dosyasına `<!-- CAF:BEGIN -->` ve `<!-- CAF:END -->` arasında bir bölüm ekler. Proje kurallarınızı bu bölümün dışında tutun. Mevcut dosyanın önceki içeriği ve sonradan eklediğiniz dış metin korunur.
-- Dağıtım altı ajanı, yedi beceriyi, seçilen `.caf/profile.md` dosyasını, standartları ve üç şablonu içerir. `.caf/manifest.json` sürümü, profili, dosya özetlerini ve talimat bölümünün özetini saklar. Ekip içinde eşitlemek için manifesti de dağıtımla birlikte sürüm kontrolünde tutun.
+- Dağıtım altı ajanı, sekiz beceriyi, seçilen `.caf/profile.md` dosyasını, standartları ve üç şablonu içerir. `.caf/manifest.json` sürümü, profili, dosya özetlerini ve talimat bölümünün özetini saklar. Ekip içinde eşitlemek için manifesti de dağıtımla birlikte sürüm kontrolünde tutun.
 - Kurucu mevcut `.codex/config.toml` dosyasını değiştirmez. Kapalı ajanlar, bilinen ad çakışmaları, değişmiş yönetilen dosyalar ve hedef yollardaki sembolik bağlantılar yazmayı durdurur. Denetim proje köküyle sınırlıdır. Bağlı üçüncü taraf becerileri, farklı YAML biçimleri veya üst dizin ayarları ayrıca incelenmelidir.
 - Yerel değişiklikte otomatik üzerine yazma yoktur. Çakışan dosyayı kurulu sürümle karşılaştırın. Projeye özgü kuralları CAF bölümü dışına, özel becerileri farklı isimli bir klasöre alın. Eski yönetilen içeriği geri yükledikten sonra önizlemeyi yineleyin.
 - Üzerine yazılacak dosyalar önce `.caf/backups/caf-…/` altında göreli yollarıyla yedeklenir. Yedekleri paylaşmayın. Yakalanan yazma hatasında araç yaptığı dosya değişikliklerini geri almaya çalışır. Güç kaybına karşı proje yedeğinizi ayrıca koruyun.
@@ -74,6 +90,7 @@ Yeni CAF sürümünü aldıktan sonra `./scripts/sync.sh "$hedef"` ile planı in
 
 | Beceri | Örnek görev |
 | --- | --- |
+| `$caf-init` | Yeni proje için kuralları, profili ve ilk sürüm planını hazırla. |
 | `$caf-ui-audit` | Medya ekranındaki klavye akışını incele. Dosyaları değiştirmeden sorunları önceliklendir. |
 | `$caf-ui-redesign` | Filtreleri masaüstünde sol panele, mobilde açılır panele taşı. Seçimi koru. |
 | `$caf-ui-polish` | Kart boşluklarını tasarım sistemine uyarla. Sayfa düzenini koru. |
@@ -107,6 +124,5 @@ Her görev için bütün ajanları çalıştırmak gerekmez. Ajan sayısını ü
 
 - `./scripts/validate.sh` kaynakları ve geçici projelerde dağıtım davranışını sınar. [CI](.github/workflows/validate.yml) aynı komutu macOS ve Linux için tanımlar.
 - `python3 tests/codex_smoke.py` yerel Git ve Codex CLI ile isteğe bağlı yükleme kontrolü yapar. Geçici bir Codex ana dizini ve test projesi kullanır.
-- [Değerlendirme yöntemi](evals/README.md) yedi örnek görevle çıktı kalitesini ölçmek içindir.
+- [Değerlendirme yöntemi](evals/README.md) sekiz örnek görevle çıktı kalitesini ölçmek içindir.
 - [Doğrulama raporu](docs/validation.md) ve [sürüm geçmişi](CHANGELOG.md) doğrulama kapsamını açıklar.
-# celebigil-agent-framework

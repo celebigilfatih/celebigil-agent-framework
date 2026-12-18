@@ -32,9 +32,10 @@ with tempfile.TemporaryDirectory() as tmp:
     print(codex("--version").stdout.strip())
     prompt = codex("debug", "prompt-input").stdout
     skills = list((project / ".agents/skills").glob("caf-*"))
-    check(len(skills) == 7 and all(s.name in prompt for s in skills), "Eksik beceri")
+    check(len(skills) == 8 and all(s.name in prompt for s in skills)
+          and str(project / ".agents/skills/caf-init/SKILL.md") in prompt, "Eksik beceri")
     check("Celebigil Agent Framework" in prompt, "Talimat bloğu bulunamadı")
-    print("Talimat bloğu ve yedi beceri Codex bağlamında bulundu.")
+    print("Talimat bloğu ve sekiz beceri Codex bağlamında bulundu.")
 
     def parse():
         return codex("app-server", "--strict-config", "--stdio").stderr
@@ -58,7 +59,8 @@ with tempfile.TemporaryDirectory() as tmp:
                    check=True, env=env)
     prompt = codex("debug", "prompt-input").stdout
     check("personal development defaults" in prompt, "Kişisel talimat bulunamadı")
-    check(all(s.name in prompt for s in skills), "Kişisel beceri bulunamadı")
+    check(all(str(base / ".agents/skills" / s.name / "SKILL.md") in prompt for s in skills),
+          "Kişisel beceri bulunamadı")
     agents = list((home / "agents").glob("*.toml"))
     logs = parse()
     check(len(agents) == 6 and not any(a.name in logs for a in agents), "Kişisel ajan hatası")
@@ -66,4 +68,4 @@ with tempfile.TemporaryDirectory() as tmp:
         agent.write_text("invalid")
     diagnostics = parse()
     check(all(a.name in diagnostics for a in agents), "Kişisel ajan taraması doğrulanamadı")
-    print("Proje dışında kişisel talimat, yedi beceri ve altı ajan doğrulandı.")
+    print("Proje dışında kişisel talimat, sekiz beceri ve altı ajan doğrulandı.")

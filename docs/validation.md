@@ -1,4 +1,13 @@
-# CAF 1.1.0 doğrulama raporu
+# CAF 1.2.0 doğrulama raporu
+
+18 Aralık 2026 · macOS
+
+- `./scripts/validate.sh` altı ajan, sekiz beceri, yedi profil ve sekiz değerlendirme senaryosunu doğruladı. 26 otomatik test geçti. Yeni kontroller 1.1.0 proje eşitlemesini, kişisel yükseltmeyi ve geri almayı, mevcut dosya çakışmasını, eksik manifesti ve bozuk eski yedeği kapsıyor.
+- `caf-init` Skill Creator doğrulamasından geçti. `tests/codex_smoke.py` Codex CLI 0.147.0 ile geçici proje ve kişisel kurulumda sekiz beceriyi doğruladı. Kişisel güncellemeden sonra boş bir dizinde `codex debug prompt-input` sekiz kişisel beceri yolunu gösterdi. Yapılandırma ve CAF dışındaki talimatlar yedekle aynı kaldı. İkinci önizlemede değişiklik çıkmadı.
+- Ayrı bir ajanla Otobana örneği iki geçici dizinde denendi. Boş projede yalnız `AGENTS.md`, `.caf/profile.md` ve `PLANS.md` oluştu. Kurulu projede etkin `AGENTS.override.md` ve mevcut plan genişletildi. Tamamlanmış adım korundu ve `sync.sh --dry-run` değişiklik bulmadı. Her iki denemede de aynı talep tekrarlandığında dosya özetleri aynı kaldı.
+- Bu iki örnek sınırlı davranış kontrolüdür. Sekiz senaryonun karşılaştırmalı model deneyleri, Linux ve uzak CI çalıştırılmadı.
+
+## CAF 1.1.0 doğrulama raporu
 
 14 Aralık 2026 · macOS · CAF-002
 

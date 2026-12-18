@@ -19,7 +19,7 @@ STATE = ".caf/manifest.json"
 START = b"<!-- CAF:BEGIN -->"
 END = b"<!-- CAF:END -->"
 ROLES = "architect design engineering security qa devops".split()
-WORKFLOWS = "ui-audit ui-redesign ui-polish feature debug security release-review".split()
+WORKFLOWS = "init ui-audit ui-redesign ui-polish feature debug security release-review".split()
 PROFILES = "generic pozitif-os pozitifikir-web mecra infrascope threatscope pozitif-intelligence".split()
 GUIDES = "engineering design security deployment testing".split()
 TEMPLATES = "PLANS.md TASK.md ADR.md".split()
@@ -366,16 +366,22 @@ def personal_install(home, version, write, restore):
     state = json.loads(raw) if raw is not None else None
     if raw is not None:
         require(isinstance(state, dict) and state.get("scope") == "user"
-                and set(state["files"]) == set(files), "Kişisel CAF manifesti uyumsuz")
+                and isinstance(state.get("files"), dict), "Kişisel CAF manifesti uyumsuz")
+        # Only the known 1.1.0 inventory can omit the new skill. Its restore
+        # snapshot predates both files, so restore must keep that exact scope.
+        expected = set(files)
+        if state["version"] == "1.1.0":
+            expected -= {f"{SKILLS}/caf-init/SKILL.md", f"{SKILLS}/caf-init/agents/openai.yaml"}
+        require(set(state["files"]) == expected, "Kişisel CAF manifesti uyumsuz")
     else:
         require(not restore, "Geri alınacak CAF kurulumu bulunamadı")
     if not restore:
         preflight(home, files)
     guide, original, updated, block = instructions(codex, state, "templates/GLOBAL.md")
     rel = f".codex/{guide}"
-    before = {p: read(home, p) for p in files}
+    before = {p: read(home, p) for p in (state["files"] if restore else files)}
     for path, data in before.items():
-        if state:
+        if state and path in state["files"]:
             require(data is not None and digest(data) == state["files"][path],
                     f"Yönetilen dosya değişmiş {path}")
         else:
@@ -393,6 +399,8 @@ def personal_install(home, version, write, restore):
         if state:
             require(tuple(map(int, state["version"].split("."))) <= tuple(map(int, version.split("."))),
                     "Sürüm düşürme desteklenmiyor")
+            if state["files"].keys() != files.keys():
+                previous_files(home, state, [*state["files"], rel, PERSONAL_STATE, CONFIG])
         desired = dict(files)
         desired[rel] = updated
         if state and state["version"] == version and all(before[p] == data for p, data in desired.items()):

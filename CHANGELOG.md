@@ -1,5 +1,10 @@
 # Sürüm geçmişi
 
+## 1.2.0 · 18 Aralık 2026
+
+- `$caf-init` yeni veya mevcut projelerde kuralları, profili, mimari önerisini ve ilk sürüm planını hazırlar. Sekizinci beceriye bir değerlendirme senaryosu eklendi.
+- Kişisel kurucu 1.1.0 dosya listesini tanır. Yeni beceriyi eklemeden önce eski yedeği ve yerel çakışmaları denetler. Geri alma önceki kurulumun dosya listesini korur.
+
 ## 1.1.0 · 14 Aralık 2026
 
 - CAF-002 ile kişisel kurulum, güncelleme, önizleme ve son kurulumdan geri dönüş eklendi.

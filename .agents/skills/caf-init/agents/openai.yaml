@@ -1,0 +1,4 @@
+interface:
+  display_name: "CAF · Proje başlangıcı"
+  short_description: "Proje kurallarını, mimariyi ve ilk aşamaları planla"
+  default_prompt: "$caf-init Bu proje için çalışma kurallarını, profili ve yol haritasını hazırla. Uygulama koduna başlama."

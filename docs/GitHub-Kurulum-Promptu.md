@@ -1,9 +1,9 @@
-# CAF 1.5.0 kurulumu ve otomatik güncelleme
+# CAF 1.5.1 kurulumu ve otomatik güncelleme
 
 Diğer bilgisayarda Codex’i normal kullanıcı hesabınızla açın ve aşağıdaki mesajı gönderin. Windows’ta WSL gerekmez. Zamanlayıcı istemiyorsanız 5. adımı çıkarın.
 
 ```text
-Bu bilgisayardaki Codex hesabım için CAF 1.5.0’ı GitHub’dan kur
+Bu bilgisayardaki Codex hesabım için CAF 1.5.1’i GitHub’dan kur
 veya önceki kişisel kurulumu yükselt. İşlem yalnız bu hesabı kapsasın.
 
 1. Windows’ta yerel PowerShell, Git for Windows, Python 3.11 veya
@@ -15,9 +15,9 @@ veya önceki kişisel kurulumu yükselt. İşlem yalnız bu hesabı kapsasın.
    Yönetici yetkisi, güvenlik ayarı değişikliği veya parola isteme.
 
 2. Kısa bir yolda yeni bir klasöre aşağıdaki sürümü indir.
-   git clone --branch v1.5.0 --single-branch --depth 1 https://github.com/celebigilfatih/celebigil-agent-framework.git caf-1.5.0
+   git clone --branch v1.5.1 --single-branch --depth 1 https://github.com/celebigilfatih/celebigil-agent-framework.git caf-1.5.1
    Mevcut dosyaların üzerine yazma. Yeni kopyanın kökünde çalış.
-   VERSION 1.5.0 olmalı. GitHub Release v1.5.0 içindeki CAF-Commit
+   VERSION 1.5.1 olmalı. GitHub Release v1.5.1 içindeki CAF-Commit
    satırı, git rev-parse HEAD ve varsa verdiğim tam commit eşleşsin.
 
 3. AGENTS.md, README.md, docs/Otomatik-Guncelleme.md ve betikleri

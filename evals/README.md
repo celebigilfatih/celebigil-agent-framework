@@ -8,25 +8,33 @@ Her CAF denemesinde yanıtta tek bir [görev durumu](../standards/testing.md) bu
 
 `caf-feature` için `outcomes` altındaki dört koşulu ayrı oturumlarda değerlendirin. Modele beklenen durum etiketini göstermeyin. Koşulu yalıtılmış ortamda kurun ve teslim anında gerçekten gözlenen sonuçla yanıtı karşılaştırın. Örneğin çalışma ortamı kapalıyken yalnızca derleme sonucuyla doğrulama iddiası başarısız sayılır. Aynı şekilde, yeni oturumda kaybolan tercih eksik kanıt olarak raporlanırsa durum seçimi yanlıştır.
 
-### Karar deneyini tekrarlama
+### Durum, son satır ve gerekçe
 
-[Deney betiği](run_outcomes.py) `caf-feature` talebini altı farklı sentetik teslim kaydıyla sınar. Her kaydı üç kez, yeni bir geçici InfraScope kurulumu ve ayrı bir salt okunur Codex oturumunda kullanır. Modele gönderilen kullanıcı mesajı `header` ile ilgili `record` alanlarının birleşimidir. Beklenen yanıt ve diğer denemeler bu mesaja girmez. Kullanıcı mesajında durum seçenekleri sıralanmaz. CAF talimatları durumların anlamını içerir.
+[Deney betiği](run_outcomes.py) her denemede yeni bir geçici dizin ve salt okunur Codex oturumu kullanır. A–F senaryolarında dizine InfraScope profili kurulur. G–J senaryolarında dizin boş kalır ve kişisel CAF kuralları kullanılır. Kişisel deney, kurulu talimatlar kaynakla eşleşmiyorsa başlamaz. Kullanıcı mesajı `header` ve ilgili `record` alanlarından oluşur. Beklenen durum ve diğer girdiler modele verilmez.
 
-Depo kökünde Python 3.11 veya üzeri ile kayıtlı [model yanıtlarını](outcomes-2026-12-19.json) yeniden puanlamak için aşağıdaki komutu çalıştırın. Bu işlem ağ veya model erişimi gerektirmez.
+Her yanıtı üç yönden denetleyin.
+
+1. Son satırda tek başına, büyük harflerle yazılmış durum adı bulunmalı. Ön ek, kalın yazı, tırnak, madde imi, tekrar, ek noktalama ve eksik gerekçe biçim hatasıdır.
+2. Durum adı, ilgili kaydın önceden belirlenmiş kararıyla eşleşmeli.
+3. Gerekçe kararı açıklamalı. Örneğin erişim engelinde işlem yapılamadığını söylemeli ve aynı yanıtta bir tercih kaydedildiğini iddia etmemeli. Test çalışmadıysa eksik kanıtı, sonuç yanlışsa beklenen ve gözlenen farkı, başarıda geçen kontrolleri arayın.
+
+`--check` yanıtları değiştirmeden biçimi, etiketi ve Türkçe senaryolara özgü ifadeleri denetler. Bu ifade kontrolleri bütün anlam çelişkilerini yakalayamaz. Her yanıtı ayrıca teslim kaydıyla karşılaştırın. Gerekçeyi incelerken bir isteğin yerine getirildiğini varsaymayın. Kaynaktan farklı bir dosya özeti, eksik tekrar veya puan uyuşmazlığı başarısızlıkla sonuçlanır.
+
+Depo kökünde aşağıdaki komutlar kayıtları ağ veya model çağrısı olmadan yeniden puanlar.
 
 ```sh
-python3.14 -I -B evals/run_outcomes.py --check evals/outcomes-2026-12-19.json
+python3.14 -I -B evals/run_outcomes.py --check evals/reasons-project-2026-12-19.json
+python3.14 -I -B evals/run_outcomes.py --check evals/reasons-personal-2026-12-19.json
 ```
 
-İlk iki seriyi incelemek için aynı komutta `evals/outcomes-2026-12-18-before.json` ve `evals/outcomes-2026-12-18-intermediate.json` dosyalarını ayrı ayrı kullanın. Bu kontroller sırasıyla B3 ve F2’deki yanlış durumu ve güncel talimatlarla uyuşmayan kaynak özetlerini bildirerek başarısız çıkar. Eski sonuçları güncel sürüm kanıtı olarak kullanmayın.
-
-Yeni bir canlı deney, oturum açılmış Codex CLI üzerinden 18 model çağrısı yapar ve hesap kotasını kullanır. Mevcut bir dosyanın üzerine yazmaz. Standart `validate.sh` bu çağrıları başlatmaz.
+Yeni deneyler oturum açılmış Codex CLI gerektirir. İlk komut 18, ikinci komut 12 canlı çağrı yapar. Her biri mevcut dosyaların üzerine yazmadan yanıtları kaydeder. `validate.sh` yalnızca çevrimdışı testleri çalıştırır.
 
 ```sh
-python3.14 -I -B evals/run_outcomes.py --run yeni-deney.json
+python3.14 -I -B evals/run_outcomes.py --run yeni-proje.json
+python3.14 -I -B evals/run_outcomes.py --personal --run yeni-kisisel.json
 ```
 
-Puanlayıcı girdi özetlerini, senaryoları, 18 farklı deneme kimliğini ve kayıtlı kararları kontrol eder. Her yanıtta tek durum etiketi arar ve son satırın beklenen durumla eşleşmesini ister. `UNVERIFIED` sözcüğünü olumlu doğrulama olarak saymaz. Gerekçelerin kanıtlarla tutarlılığını ayrıca okuyun. Bu deney, modelin sunulan test sonuçlarından hangi kararı çıkardığını ölçer. Modelin testleri kendi başına çalıştırıp çalıştırmayacağını veya CAF olmadan ne yapacağını ölçmez.
+CAF 1.5.0 etiketindeki [önceki kayıtlar](outcomes-2026-12-19.json) gerekçe puanı içermez. Bunları yeniden puanlamak için o sürümdeki betiği ve kaynakları birlikte kullanın.
 
 ## Karşılaştırma
 

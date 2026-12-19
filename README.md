@@ -1,6 +1,6 @@
 # Celebigil Agent Framework
 
-**CAF 1.5.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
+**CAF 1.5.1** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
 
 > $caf-ui-polish Medya kartlarındaki başlıkları hizala. PIDS bileşenlerini ve filtre davranışını koru. 375 ve 1440 piksel genişlikte uzun başlıklarla kontrol et.
 
@@ -20,6 +20,13 @@ Yeni bilgisayarda [GitHub üzerinden kurulum mesajını](docs/GitHub-Kurulum-Pro
 | `BLOCKED` | Bir engel yüzünden hiçbir çıktı teslim edilemedi. |
 
 [Görev şablonunda](templates/TASK.md) her ölçüt için test adımı, beklenen sonuç, gözlenen sonuç ve karar yer alır. Örneğin veritabanı kapalıysa kalıcılık doğrulanamaz. Yeni oturumda kayıt kayboluyorsa kalıcılık testi başarısızdır. Plan ve inceleme görevlerinde durum yalnızca istenen çıktıyı kapsar.
+
+Gerekçe, gözlenen sonuçları açıklar. İstenen bir işlemin gerçekleştiğini söylemek için kanıt gerekir. Son satıra yalnızca durum adı yazılır. Örnek bir erişim engeli yanıtı aşağıdadır.
+
+```text
+Depoya okuma izni verilmediği için çalışma başlayamadı ve çıktı üretilemedi. Devam etmek için okuma erişimi gerekiyor.
+BLOCKED
+```
 
 ## Windows’ta başlangıç
 

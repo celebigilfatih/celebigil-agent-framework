@@ -16,6 +16,8 @@ def check(condition, message):
 
 
 def check_delivery_prompt(prompt, standard):
+    check("Ground the reason in observed facts" in prompt and
+          "exact uppercase status alone on the last line" in prompt, "Gerekçe veya son satır kuralı eksik")
     check(standard in prompt and all(status in prompt for status in (
         "COMPLETED AND VERIFIED", "IMPLEMENTED BUT UNVERIFIED", "PARTIALLY COMPLETED", "BLOCKED")),
         "Tamamlanma standardı veya görev durumları bağlamda eksik")

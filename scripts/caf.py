@@ -129,6 +129,9 @@ def validate():
                     "Tamamlanma standardında sekiz sıralı kontrol bekleniyor")
         for status in TASK_STATUSES:
             require(f"`{status}`" in content, f"Eksik görev durumu {status} · {rel}")
+        require("Ground the reason in observed facts" in content
+                and "exact uppercase status alone on the last line" in content,
+                f"Gerekçe veya son satır kuralı eksik · {rel}")
     for rel in ["AGENTS.md", "scripts/update.py",
                 "scripts/caf_windows.py",
                 "scripts/update.sh", "scripts/auto-update.sh", "scripts/enable-auto-update.sh",
@@ -523,7 +526,7 @@ def main():
                 subprocess.run(["sh", "-n", script], check=True)
         print(f"CAF {version} · {len(ROLES)} ajan, {len(WORKFLOWS)} beceri, "
               f"{len(PROFILES)} profil ve senaryolar doğrulandı.", flush=True)
-        for test in ("test_caf.py", "test_update.py"):
+        for test in ("test_caf.py", "test_update.py", "test_outcomes.py"):
             subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", ROOT / "tests" / test], check=True)
     elif args.command == "global":
         home = Path.home().resolve()

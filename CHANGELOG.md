@@ -1,5 +1,11 @@
 # Sürüm geçmişi
 
+## 1.5.1 · 19 Aralık 2026
+
+- Teslim gerekçesi gözlenen sonuçlara dayanır. Erişim engeli nedeniyle çalışma başlayamadığında yapılmamış işlemler başarı olarak bildirilemez. Kalıcılık hatalarında beklenen değer, yeni oturumdaki değer ve veritabanı sonucu birlikte açıklanır.
+- Son satırda tek bir düz metin durum adı bulunur. Değerlendirme aracı gerekçe, karar ve biçimi ayrı ayrı denetler.
+- [Model değerlendirmesinin](docs/validation.md) son serisinde 18 proje ve 12 kişisel yanıt üç denetimi de geçti. İlk puanlar ve yeniden puanlama sonuçları saklandı.
+
 ## 1.5.0 · 19 Aralık 2026
 
 - Proje ve kişisel kurulumlara sekiz maddelik tamamlanma standardı, kabul ölçütü başına test kanıtı ve dört görev durumu eklendi. `caf-feature` değerlendirmesi eksik kanıt ile başarısız testi ayrı ele alıyor.

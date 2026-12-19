@@ -275,6 +275,14 @@ class Distribution(unittest.TestCase):
                     return data.replace("IMPLEMENTED BUT UNVERIFIED", "DONE") if rel == path else data
                 with patch.object(caf, "source", omit_status), self.assertRaisesRegex(ValueError, "durum"):
                     caf.validate()
+            if path == "evals/scenarios.json":
+                continue
+            for phrase in ("Ground the reason in observed facts", "exact uppercase status alone on the last line"):
+                with self.subTest(path=path, phrase=phrase):
+                    altered = source(path).replace(phrase, "")
+                    with patch.object(caf, "source", lambda rel: altered if rel == path else source(rel)):
+                        with self.assertRaisesRegex(ValueError, "Gerekçe"):
+                            caf.validate()
 
 
 class GlobalInstallation(unittest.TestCase):

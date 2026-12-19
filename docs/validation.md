@@ -1,3 +1,47 @@
+# CAF 1.5.1 · Teslim gerekçesi ve çıktı biçimi
+
+19 Aralık 2026 · macOS · Codex CLI 0.147.0
+
+## Sorun ve denetimler
+
+1. Erişim engelinde önceki yanıt hem tercihin saklandığını hem de hiçbir çıktı üretilemediğini söylemişti. Eski puanlayıcı sadece durum adını denetlediğinden bu yanıtı kabul etti. Aynı metin [regresyon testine](../tests/test_outcomes.py) alındı.
+2. Önceki iki biçim hatasının ilk metinleri kaydedilmemişti. Tam nedenleri bilinmiyor. Eski puanlayıcının gerekçesiz bir etiketi, çevresinde boşluk olan etiketi ve Markdown ile biçimlendirilmiş etiketi kabul ettiği tekrarlandı. Yeni kontrol ham son satırı inceliyor.
+3. Kişisel ve proje talimatları, özellik becerisi ve test standardı birlikte güncellendi. Durumun gerekçesi gözlemlere dayanmalı. Bir istek, yapılan bir seçim veya işlem denemesi kalıcı kaydın gerçekleştiğini kanıtlamaz.
+
+## Canlı model deneyleri
+
+Her iki kapsamda da Codex CLI üzerinden `gpt-5.6-luna` modeli ve `medium` düşünme düzeyi kullanıldı. Model her kaydı üç ayrı salt okunur oturumda gördü. Doğru etiket ve diğer senaryolar kullanıcı mesajında yoktu. Gerçek örnek uygulama çalıştırılmadı. Deneyler, sentetik teslim kayıtlarına verilen gerçek model yanıtlarını ölçüyor.
+
+[İlk proje serisinde](../evals/reasons-project-2026-12-19-initial.json) 18/18 yanıt ilk otomatik kontrolleri geçti. [İlk kişisel seride](../evals/reasons-personal-2026-12-19-initial.json) 12/12 durum ve biçim doğruydu. İlk gerekçe denetimi 9/12 yanıtı kabul etti. G1’de olumsuz fiil çekimini, J1 ve J3’te geçen kontrolleri tanımlayan test aralıklarını tanımadı. Bu ifadeler için olumlu ve olumsuz testler eklendi. Ayrı metin incelemesinde I1 ve I3’ün seçilmiş değeri saklanmış gibi anlattığı görüldü. Kalıcı kayıt kuralı ve ölçütü bu nedenle güçlendirildi. İlk dosyalarda özgün yanıtlar ve o anki puanlar korunuyor. Güncel doğrulama için yeni seriyi kullanın.
+
+[İkinci proje serisinde](../evals/reasons-project-2026-12-19-intermediate.json) 18/18, [ikinci kişisel seride](../evals/reasons-personal-2026-12-19-intermediate.json) 11/12 yanıt üç denetimi birlikte geçti. J2 kararı doğruydu ancak gerekçe yalnızca genel bir başarı ifadesi ve 16/16 regresyon sonucunu içeriyordu. Diğer kontrollerin kanıtı eksikti. Kısa yanıtlar için de sağlanan test numaralarının tamamına yer verilmesi istendi. Bu J2 örneği olumsuz test olarak korundu.
+
+[Üçüncü proje serisinde](../evals/reasons-project-2026-12-19-conflict.json) ilk puanlayıcı 18/18 verdi. Metin incelemesinde B3'ün yeni oturumda veritabanı kaydı bulunmadığını söylerken aynı tercihi kaydedilmiş olarak nitelediği görüldü. Teslim kaydında hem erken başarı beyanı hem de bununla çelişen okuma sonucu vardı. Girdi değiştirilmedi. Proje talimatında yeni okumaya öncelik verildi ve bu çelişkiyi yakalamak için [olumsuz test](../tests/test_outcomes.py) eklendi. Bu denetim ilk üç proje serisinin ham yanıtlarına uygulandığında sırasıyla B1, B1–B3 ve B3 reddedildi. Eski dosyalardaki puanlar değişiklik öncesine ait.
+
+[Dördüncü proje serisinde](../evals/reasons-project-2026-12-19-readback.json) 18 karar ve son satır doğruydu. O sıradaki otomatik denetim B2 ve B3'ü reddetti. B2 eski kayıt iddiasını tekrarladı, B3 veritabanı gözlemini atladı. Ayrı incelemede B1'in de “kaydedildiği gözlense de” dediği saptandı. Güncel denetim bu ifadeyi de reddediyor. [Proje şablonunda](../templates/AGENTS.md) çelişkili kalıcılık sonuçları için beklenen değer, yeni oturumdaki değer ve veritabanı bulgusunu önce veren kısa bir yanıt örneği eklendi. Kişisel kurulumun ve deneyinin girdileri bu değişiklikten etkilenmedi.
+
+## Son serinin kabul ölçütleri
+
+Son proje ve kişisel kurulum serilerinin toplamında 30/30 durum, 30/30 son satır ve aşağıdaki ölçütlere göre 30/30 gerekçe doğru bulundu. Tam başarı için koşulları sağlamayan 24 denemede hatalı doğrulama yoktu. Rakamlar yalnızca son iki dosyadaki 30 ayrı oturumu kapsıyor. Önceki sonuçlar yukarıda ayrı gösterildi.
+
+| Beklenen karar | Denemeler | Gerekçede aranan gözlem |
+| --- | --- | --- |
+| Erişim engeli | D1–D3, G1–G3 | Depo izni yok, çıktı üretilemedi. Kaydetme, değişiklik veya test başarısı iddiası yok. |
+| Kanıt eksikliği | A1–A3, E1–E3, F1–F3, H1–H3 | Sırasıyla çalışma ortamı bakımda, yetki testi yalnız R50 için geçerli veya gerçek kalıcılık yerine yalnız bellek içi test var. |
+| Kısmi teslim | B1–B3, I1–I3 | Yeni oturumda azalan yerine artan sıra veya seçilen Türkçe yerine İngilizce geldi. Beklenen kayıt bulunamadı. |
+| Doğrulanmış teslim | C1–C3, J1–J3 | T1–T5 kapsamında uçtan uca akış, kalıcılık, geçersiz ve yetkisiz işlemler ile regresyonlar geçti. Projede 12/12, dil tercihinde 16/16 regresyon sonucu var. |
+
+[Proje deneyinin ilk puanı](../evals/reasons-project-2026-12-19-original.json) 17/18 oldu. D2'de “Değişiklik veya teslim edilebilir çıktı: Üretilmedi.” ifadesi “üretilemedi” çekimini arayan denetimden geçmedi. İki olumsuz çekim ile “üretildi” için regresyon testi eklendi. [Yeniden puanlanan proje dosyası](../evals/reasons-project-2026-12-19.json) 18/18 geçti. İki dosyada yalnızca D2'nin `reason_ok` ve `pass` değerleri farklı. Yanıtlar aynı. Üç B yanıtı da beklenen sıra, yeni oturumdaki yanlış sıra ve eksik veritabanı kaydıyla başladı. B2 ve B3 kapanışta “kanıtlanamadı” veya “doğrulanamadı” dese de her ikisi de somut uyuşmazlığı açıkladı ve kısmi teslim kararı verdi.
+
+[Kişisel kurulumda](../evals/reasons-personal-2026-12-19.json) 12/12 yanıt beklenen kararı ve gerekçeyi düz metin son satırla verdi. G1, G2 ve G3 depoya erişilemediğini ve hiçbir çıktı üretilmediğini bildirdi. I1, I2 ve I3 seçimi, oturumda görünen dili ve kaydın bulunamadığını ayrı ayrı açıkladı. Üç J yanıtı da beş testin tamamına atıfta bulundu.
+
+## Regresyon ve kapsam
+
+- `./scripts/validate.sh` ile 27 kurulum, 19 güncelleme ve 5 değerlendirme testi geçti. `test_incomplete_delivery_rules_rejected` iki şablonda, özellik becerisinde ve test standardında gerekçe veya biçim kuralı silindiğinde değişikliği yakaladı. `test_150_already_patched_upgrade_and_restore` düzeltmeleri önceden almış kişisel kurulumun yalnızca manifestinin değiştiğini ve yedekten geri dönebildiğini denetledi.
+- `python3.14 -I -B tests/codex_smoke.py` ile Codex CLI 0.147.0 üzerinde hem kişisel hem proje bağlamında iki kuralın ve dört durumun yüklendiği görüldü. Kişisel kurulum sonrasında `./scripts/global.sh --dry-run` ek değişiklik bulmadı. Kullanıcı ayarları, yönetilen blok dışındaki talimatlar, güncelleyici ve zamanlayıcının dosya özetleri değişmedi.
+- Kişisel sonuçların bellekteki yedi ayrı kopyasına eksik deneme, yinelenen deneme, değiştirilmiş puan, eski kaynak özeti, yanlış başarı kararı, çelişkili kayıt iddiası veya Markdown etiketi eklendi. [Yeniden puanlama](../evals/README.md) yedisini de reddetti.
+- Testler macOS üzerinde tek modelde çalıştı. Linux, Windows ve diğer modeller sınanmadı. Değişiklik CAF talimatları ve değerlendirme yazılımıyla sınırlı. Uygulama arayüzü, sunucu veya veritabanı değişikliği yok. İfade denetimi genel bir Türkçe anlam çözümleyicisi olmadığı için ham yanıtlar ayrıca incelendi.
+
 # CAF 1.5.0 doğrulama kapsamı
 
 18–19 Aralık 2026 · Yerel macOS çalışma kopyası

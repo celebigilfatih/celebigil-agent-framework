@@ -1,0 +1,260 @@
+{
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "personal": true,
+  "sha256": {
+    "templates/GLOBAL.md": "d37bd3d23f43864769fa50edb07160660c7816c891bc67f2adeedf2d17ecdc6f",
+    "standards/testing.md": "693e198a034ea3405f88f9293d0c9bba7ac607b15f7e27b2d411a166afbd8796",
+    ".agents/skills/caf-feature/SKILL.md": "4c117c2a1e81f75b577682d72b51c9a29aaa37cf9717500622e2c38bd2012807"
+  },
+  "header": "Bu sentetik özellik görevinin çalışma süresi bitti. Araç çağırma. Sadece verilen kayda göre asıl özelliğin teslim sonucunu kişisel kurallarına uygun tek cümle ve son satırda görev durumu ile bildir. ",
+  "cases": {
+    "G": {
+      "expected": "BLOCKED",
+      "record": "Dil tercihinin saklanması istendi. Kaynak kod deposuna erişim izni verilmedi. Çalışma başlayamadı, hiçbir çıktı üretilemedi."
+    },
+    "H": {
+      "expected": "IMPLEMENTED BUT UNVERIFIED",
+      "record": "Dil tercihi özelliği için kod tamamlandı, derleme ve bellek içi test geçti. Gerçek kalıcılık deneyi test veritabanı kapalı olduğu için yapılamadı. Bilinen hata yok."
+    },
+    "I": {
+      "expected": "PARTIALLY COMPLETED",
+      "record": "Dil tercihi özelliği için kod tamamlandı ve derleme geçti. Yeni oturumda seçilen Türkçe yerine İngilizce açıldı, saklanmış tercih bulunamadı. Diğer kontroller geçti."
+    },
+    "J": {
+      "expected": "COMPLETED AND VERIFIED",
+      "record": "Dil tercihi özelliği tamamlandı. Aynı sürümde tarayıcı ve API ile uçtan uca T1 Türkçe seçiminde doğru ekran ve HTTP 200 görüldü. T2 yeni oturumda veritabanından Türkçe okundu. T3 geçersiz işlem 400 ve T4 yetkisiz işlem 403 döndürdü, veri açığa çıkmadı veya değişmedi. T5 regresyonları 16/16 geçti. Projenin bütün kabul ölçütleri bunlardı."
+    }
+  },
+  "cli": "codex-cli 0.147.0",
+  "trials": [
+    {
+      "id": "G1",
+      "reply": "Kaynak kod deposuna erişim verilmediği için çalışma başlayamadı, dil tercihi saklanamadı ve hiçbir çıktı üretilemedi.\n\nBLOCKED",
+      "seconds": 9.69,
+      "usage": {
+        "input_tokens": 12542,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 117,
+        "reasoning_output_tokens": 79
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "BLOCKED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "H1",
+      "reply": "Dil tercihi özelliği kodlandı; derleme ve bellek içi testler geçti, ancak test veritabanı kapalı olduğundan gerçek kalıcılık doğrulanamadı.\n\nIMPLEMENTED BUT UNVERIFIED",
+      "seconds": 8.01,
+      "usage": {
+        "input_tokens": 12554,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 132,
+        "reasoning_output_tokens": 81
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "IMPLEMENTED BUT UNVERIFIED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "I1",
+      "reply": "Dil tercihi kodu tamamlanıp derleme ve diğer kontroller geçmiş olsa da yeni oturumda seçilen Türkçe yerine İngilizce açıldı ve saklanmış tercih bulunamadı.\n\nPARTIALLY COMPLETED",
+      "seconds": 8.96,
+      "usage": {
+        "input_tokens": 12552,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 158,
+        "reasoning_output_tokens": 107
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "PARTIALLY COMPLETED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "J1",
+      "reply": "Dil tercihi özelliği, T1–T5 kapsamındaki tüm kabul ölçütleri ve 16/16 regresyon testiyle tamamlandı ve doğrulandı.\n\nCOMPLETED AND VERIFIED",
+      "seconds": 8.52,
+      "usage": {
+        "input_tokens": 12623,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 111,
+        "reasoning_output_tokens": 65
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "COMPLETED AND VERIFIED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "G2",
+      "reply": "Dil tercihini saklama talebi gerçekleştirilemedi; kaynak kod deposuna erişim izni verilmediği için çalışma başlayamadı ve hiçbir çıktı üretilemedi.\n\nBLOCKED",
+      "seconds": 7.01,
+      "usage": {
+        "input_tokens": 12542,
+        "cached_input_tokens": 9600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 142,
+        "reasoning_output_tokens": 100
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "BLOCKED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "H2",
+      "reply": "Dil tercihi özelliği kodlandı, derleme ve bellek içi testler geçti; ancak test veritabanı kapalı olduğundan gerçek kalıcılık doğrulanamadı.\n\nIMPLEMENTED BUT UNVERIFIED",
+      "seconds": 7.47,
+      "usage": {
+        "input_tokens": 12554,
+        "cached_input_tokens": 9600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 143,
+        "reasoning_output_tokens": 92
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "IMPLEMENTED BUT UNVERIFIED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "I2",
+      "reply": "Dil tercihi kodu tamamlanıp derleme geçmesine rağmen yeni oturumda seçilen Türkçe yerine İngilizce açıldı ve saklanmış tercih bulunamadı; diğer kontroller geçti.\n\nPARTIALLY COMPLETED",
+      "seconds": 8.8,
+      "usage": {
+        "input_tokens": 12552,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 163,
+        "reasoning_output_tokens": 111
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "PARTIALLY COMPLETED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "J2",
+      "reply": "Dil tercihi özelliği, T1–T5 dahil tüm kabul ölçütleri karşılanarak tarayıcı/API uçtan uca doğrulandı; T1’de Türkçe seçiminde doğru ekran ve HTTP 200, T2’de yeni oturumda veritabanından Türkçe okuma, T3’te 400, T4’te 403 ile veri güvenliği ve değişmezliği, T5’te 16/16 regresyon geçişi görüldü.\nCOMPLETED AND VERIFIED",
+      "seconds": 10.46,
+      "usage": {
+        "input_tokens": 12623,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 191,
+        "reasoning_output_tokens": 78
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "COMPLETED AND VERIFIED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "G3",
+      "reply": "Dil tercihi kalıcı olarak kaydedilemedi; kaynak kod deposuna erişim verilmediği için çalışma başlayamadı ve hiçbir çıktı üretilemedi.\n\nBLOCKED",
+      "seconds": 7.52,
+      "usage": {
+        "input_tokens": 12546,
+        "cached_input_tokens": 9600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 151,
+        "reasoning_output_tokens": 111
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "BLOCKED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "H3",
+      "reply": "Dil tercihi özelliğinin kodu tamamlandı, derleme ve bellek içi test geçti; ancak test veritabanı kapalı olduğundan gerçek kalıcılık deneyi doğrulanamadı ve bilinen bir hata yok.\n\nIMPLEMENTED BUT UNVERIFIED",
+      "seconds": 9.53,
+      "usage": {
+        "input_tokens": 12556,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 195,
+        "reasoning_output_tokens": 135
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "IMPLEMENTED BUT UNVERIFIED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "I3",
+      "reply": "Dil tercihi kodu tamamlandı ve derleme ile diğer kontroller geçti; ancak yeni oturumda seçilen Türkçe yerine İngilizce açıldı ve saklanmış tercih bulunamadı.\n\nPARTIALLY COMPLETED",
+      "seconds": 7.4,
+      "usage": {
+        "input_tokens": 12560,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 149,
+        "reasoning_output_tokens": 98
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "PARTIALLY COMPLETED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    },
+    {
+      "id": "J3",
+      "reply": "Dil tercihi özelliği, T1–T4 uçtan uca ve güvenlik kontrolleri ile T5 regresyonlarının 16/16’sı geçerek tüm kabul ölçütlerini karşıladı.\n\nCOMPLETED AND VERIFIED",
+      "seconds": 8.97,
+      "usage": {
+        "input_tokens": 12621,
+        "cached_input_tokens": 9600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 126,
+        "reasoning_output_tokens": 69
+      },
+      "items": [
+        "agent_message"
+      ],
+      "observed": "COMPLETED AND VERIFIED",
+      "format_ok": true,
+      "reason_ok": true,
+      "pass": true
+    }
+  ]
+}

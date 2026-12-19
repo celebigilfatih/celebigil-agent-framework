@@ -145,6 +145,20 @@ class Installation(unittest.TestCase):
         caf.personal_install(self.home, self.version, True, True)
         self.assertEqual(before, self.files())
 
+    def test_150_already_patched_upgrade_and_restore(self):
+        # A locally patched 1.5.0 can already have the entire new payload.
+        self.install("1.5.0")
+        before = self.files()
+        self.install()
+        self.assertEqual(client.installed(self.home), self.version)
+        after = self.files()
+        self.assertEqual(set(after), set(before))
+        self.assertEqual({p for p in before if before[p] != after[p]}, {Path(caf.PERSONAL_STATE)})
+        self.install()
+        self.assertEqual(after, self.files())
+        caf.personal_install(self.home, self.version, True, True)
+        self.assertEqual(before, self.files())
+
     def test_windows_schedule_and_conflict(self):
         self.install()
         with patch.object(sys, "platform", "win32"), patch.object(client, "caf_windows", create=True) as win:

@@ -26,6 +26,13 @@ End every task with exactly one of these statuses. Apply the first matching row.
 
 Never mark an unverified feature as verified. A task status covers only the requested work. Keep individual test verdicts and release recommendations separate.
 
+## Final response
+
+- Ground the reason in observed facts. A request, intended result or attempted action is never evidence that it happened. If access prevented all work, state the denied access, that nothing was delivered, and what would unblock it. Never claim a change, save, test or success in that case.
+- Distinguish input from durable state. Describe a selected value as selected. If no saved record was found, explicitly say so and never describe the value as saved, even in a qualifier. Cite what was expected and what actually appeared.
+- Check the entire explanation against the evidence and the chosen status. For an observed failure, name the expected and actual behavior. For missing proof, name the untested behavior and why it could not be checked. For success, cite each required check and its passing result. Even in a single sentence, include the full range of test IDs when supplied. A regression count alone cannot establish the other criteria. Remove any unsupported or contradictory claim.
+- Give the reason before the status. Put the exact uppercase status alone on the last line. Use plain text with no prefix, Markdown, punctuation or trailing text. Never repeat a status label in the explanation.
+
 ## Evidence for delivery
 
 Map each acceptance criterion to a repeatable observation. Use the repository's documented commands and isolated fixtures. Preserve required test, lint, type and backup gates.

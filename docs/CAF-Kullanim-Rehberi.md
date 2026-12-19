@@ -1,6 +1,6 @@
 # CAF kullanım rehberi
 
-**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber CAF 1.5.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
+**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber CAF 1.5.1 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
 
 ### Yeni projeyi başlatmak
 
@@ -22,7 +22,7 @@ Pozitif OS üzerinde çalıştığını düşün. Kod değişmeden önce sorunu 
 
 Beceri adını yazmadan da Türkçe görev verebilirsin.
 
-Her görev tek durumla biter. Tam teslim ve başarılı test kanıtları için COMPLETED AND VERIFIED, uygulaması bitmiş ancak gerekli test kanıtı eksik işler için IMPLEMENTED BUT UNVERIFIED kullanılır. Eksik işlev veya gözlenen hata varsa PARTIALLY COMPLETED, bir engel yüzünden hiçbir çıktı üretilemediyse BLOCKED seçilir. Her kabul ölçütünün test adımını ve gözlenen sonucunu kontrol et.
+Önce gözlenen sonuçları ve eksik kanıtları açıkla. Son satıra yalnızca bir görev durumunu büyük harflerle ve biçimlendirmeden yaz. Tam teslim ve başarılı test kanıtları için COMPLETED AND VERIFIED, uygulaması bitmiş ancak gerekli test kanıtı eksik işler için IMPLEMENTED BUT UNVERIFIED kullanılır. Eksik işlev veya gözlenen hata varsa PARTIALLY COMPLETED, bir engel yüzünden hiçbir çıktı üretilemediyse BLOCKED seçilir. Her kabul ölçütünün test adımını ve gözlenen sonucunu kontrol et.
 
 > Medya kartlarının başlıklarını hizala. Arama ve filtreler aynı kalsın. Uzun başlıkları telefonda kontrol et ve değiştirdiğin dosyaları yaz.
 

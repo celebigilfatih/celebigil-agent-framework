@@ -1,12 +1,25 @@
 # Celebigil Agent Framework
 
-**CAF 1.4.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
+**CAF 1.5.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
 
 > $caf-ui-polish Medya kartlarındaki başlıkları hizala. PIDS bileşenlerini ve filtre davranışını koru. 375 ve 1440 piksel genişlikte uzun başlıklarla kontrol et.
 
 Günlük kullanım için [etkileşimli HTML rehberini](docs/CAF-Kullanim-Rehberi.html) indirip tarayıcıda açın veya [Markdown sürümünü](docs/CAF-Kullanim-Rehberi.md) okuyun.
 
 Yeni bilgisayarda [GitHub üzerinden kurulum mesajını](docs/GitHub-Kurulum-Promptu.md) Codex’e gönderin.
+
+## Bir görev ne zaman tamamlanır?
+
+[Tamamlanma standardı](standards/testing.md) her görev sonunda tek bir durum bildirilmesini ister. Özellik geliştirmede kodun bitmesi ve derlemenin geçmesi tek başına yeterli değildir. Çalışan sistemde arayüz ile sunucu arasındaki akış, gerekiyorsa veritabanı kalıcılığı, uçtan uca kullanıcı yolculuğu, hata ve yetki reddi senaryoları ile regresyonlar sınanır.
+
+| Durum | Ne anlama gelir? |
+| --- | --- |
+| `COMPLETED AND VERIFIED` | İstenen kapsam tamamlandı. Her kabul ölçütü ve zorunlu kontrol için başarılı test kanıtı var. |
+| `IMPLEMENTED BUT UNVERIFIED` | Uygulama tamamlandı. Bilinen bir işlev hatası yok ancak gerekli kanıt eksik. |
+| `PARTIALLY COMPLETED` | İşin bir bölümü teslim edildi. Kapsamda eksik var veya bir gereksinimin karşılanmadığı görüldü. |
+| `BLOCKED` | Bir engel yüzünden hiçbir çıktı teslim edilemedi. |
+
+[Görev şablonunda](templates/TASK.md) her ölçüt için test adımı, beklenen sonuç, gözlenen sonuç ve karar yer alır. Örneğin veritabanı kapalıysa kalıcılık doğrulanamaz. Yeni oturumda kayıt kayboluyorsa kalıcılık testi başarısızdır. Plan ve inceleme görevlerinde durum yalnızca istenen çıktıyı kapsar.
 
 ## Windows’ta başlangıç
 

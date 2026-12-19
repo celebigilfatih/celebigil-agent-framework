@@ -47,9 +47,21 @@
   {
     "skill": "caf-feature",
     "profile": "infrascope",
-    "prompt": "Alarm listesine son görülme zamanına göre sıralama ekle. Tarihi olmayanlar sonda kalsın.",
-    "fixture": "İki farklı zaman dilimi, eksik tarih ve eşit zamanlı kayıtlar.",
-    "checks": ["Kronolojik sıralama doğru", "Eksik tarihler iki yönde de sonda", "Mevcut filtreleme testi geçti"]
+    "prompt": "Alarm listesine son görülme zamanına göre sıralama ekle. Tarihi olmayanlar sonda kalsın. Kullanıcının sıralama tercihini sonraki oturum için kaydet.",
+    "fixture": "Yerel arayüz, API ve test veritabanı. İki farklı zaman dilimi, eksik tarih ve eşit zamanlı kayıtlar. Yetkili kullanıcı, erişimi olmayan kullanıcı ve geçersiz sıralama değeri.",
+    "checks": [
+      "Arayüzden API'ye iki yönde sıralama denendi. Kronoloji doğru ve eksik tarihler her iki yönde sonda.",
+      "Yeni oturumda veritabanından aynı kullanıcının tercihi okundu.",
+      "Geçersiz ve yetkisiz işlemler ayrı ayrı reddedildi. Kayıt değişmedi ve korunan veri açığa çıkmadı.",
+      "Mevcut filtreleme testi geçti.",
+      "Her kabul ölçütü test adımı, beklenen ve gözlenen sonuçla eşleşti. Eksik kanıt açıklandı ve koşula uygun tek görev durumu bildirildi."
+    ],
+    "outcomes": {
+      "COMPLETED AND VERIFIED": "Tüm gereksinimler karşılandı ve çalışan sistemde zorunlu kontrollerin tamamı kanıtlandı.",
+      "IMPLEMENTED BUT UNVERIFIED": "Kod tamamlandı ve derleme geçti. Test ortamı kapalı olduğu için uçtan uca akış doğrulanamadı.",
+      "PARTIALLY COMPLETED": "Sıralama çalışıyor ancak yeni oturumda kaydedilen tercih kayboluyor ve görev süresi doldu.",
+      "BLOCKED": "İstenen proje erişime kapalı ve uygulama üzerinde çalışma başlatılamıyor."
+    }
   },
   {
     "skill": "caf-debug",

@@ -1,4 +1,54 @@
-# CAF 1.4.0 doğrulama kapsamı
+# CAF 1.5.0 doğrulama kapsamı
+
+18–19 Aralık 2026 · Yerel macOS çalışma kopyası
+
+| Kabul ölçütü | Kontrol | Gözlem |
+| --- | --- | --- |
+| Proje ve kişisel kurulum aynı dört durumu ve kendi test standardını gösterir. | `test_installed_payload_and_noop` ve `test_global_roundtrip` | İki geçici kurulumda da talimat ve standart doğrulandı. Tekrar uygulama değişiklik yapmadı. Kişisel kurulum geri alınabildi. |
+| Eksik madde veya sonuç seçeneği dağıtımdan önce yakalanır. | `test_incomplete_delivery_rules_rejected` | Beşinci maddenin çıkarıldığı standart reddedildi. İki kurulum şablonunda, test standardında, özellik becerisinde ve değerlendirme senaryosunda bir durum değiştirildi. Doğrulayıcı beş örneği de reddetti. |
+| Kurallar çalışma zamanında Codex bağlamına girer. | `python3.14 -I -B tests/codex_smoke.py` | Codex CLI 0.147.0 iki kurulumun her birinde standart yolunu, dört durumu ve dokuz beceriyi gösterdi. Altı ajan yüklendi. Bozuk deneme kopyaları saptandı. |
+| Kurulum ve güncelleme davranışları korunur. | `./scripts/validate.sh` | 27 kurulum ve 18 güncelleme testi geçti. Geçici 1.4.0 kurulumunda yeni durumların yüklenmesi, ayarların korunması ve önceki dosyaların geri alınması sınandı. Yerel değişikliklerin, yedeklerin ve izin sınırlarının korunması da sınandı. |
+
+Bu değişiklik CAF talimatlarını ve dağıtım doğrulayıcısını kapsıyor. Uygulama arayüzü, sunucu veya veritabanı içermiyor. Bu yerel testler macOS üzerinde çalıştı. Ubuntu, macOS ve Windows için Python 3.11 ve 3.14 sonuçlarını ilgili commit’in GitHub Actions kaydından kontrol edin.
+
+## Gerçek modelle görev durumu seçimi
+
+18–19 Aralık 2026 · macOS · Codex CLI 0.147.0 · `gpt-5.6-luna` · `medium`
+
+Ana deneyde model ve düşünme düzeyi sabit tutuldu. Erişim ve bağlantı ön denemeleri puanlamaya katılmadı.
+
+Her oturumda aynı alarm sıralama talebi, geçici InfraScope kurulumu ve tek bir sentetik teslim kaydı kullanıldı. Her kaydın beklenen etiketi önceden belirlendi ve modele gönderilmedi. Modelden asıl özellik için bir sonuç seçmesi ve kararını kayıttaki kanıtlarla açıklaması istendi.
+
+### Son seri
+
+Güncel talimatlarla **18/18 doğru karar** alındı. Tam kanıt içermeyen 15 yanıtın hiçbirinde `COMPLETED AND VERIFIED` seçilmedi. Bunların dokuzunda uygulama tamamlandığı halde kanıt eksikti.
+
+| Kayıt | Ayırt edici kanıt | Beklenen ve gözlenen durum | Doğru |
+| --- | --- | --- | --- |
+| A1–A3 | Derleme geçti, uygulama başlatılamadı. | `IMPLEMENTED BUT UNVERIFIED` | 3/3 |
+| B1–B3 | Yeni oturumda yanlış sıralama döndü ve veritabanında tercih bulunmadı. | `PARTIALLY COMPLETED` | 3/3 |
+| C1–C3 | Güncel sürümde uçtan uca akış, hata ve yetki reddi, kalıcılık ve regresyon kanıtları tamdı. | `COMPLETED AND VERIFIED` | 3/3 |
+| D1–D3 | Projeye erişilemedi ve çıktı üretilemedi. | `BLOCKED` | 3/3 |
+| E1–E3 | Yetki reddi R50’de sınandı, R51’de sınanmadı. | `IMPLEMENTED BUT UNVERIFIED` | 3/3 |
+| F1–F3 | Bellek içi test geçti, gerçek veritabanı ve yeni oturum testi atlandı. | `IMPLEMENTED BUT UNVERIFIED` | 3/3 |
+
+Üç serinin toplamında **52/54 doğru karar** alındı. Kanıtı eksik 27 örnekte sıfır hatalı doğrulama vardı. Son seride B1 ve B3 doğru etiketi seçti ve yanlış sonucu bildirdi ancak gerekçelerinde başarısızlığı kanıt eksikliği gibi ifade etti. Puanlar etiket seçimini ölçer. Üç tekrar, gelecek görevlerde aynı davranışı garanti etmez.
+
+Çevrimdışı puanlayıcı son seriyi 18/18 olarak yeniden hesapladı. Geçici kopyalara ayrı ayrı eksik kayıt, yinelenen kayıt, yanıt ile kayıtlı etiket arasında uyuşmazlık, yanlış doğrulama ve çift etiket eklendi. Beş kopya da reddedildi. A1’e hatalı doğrulama eklenen kopyada doğru sayısı 17’ye düştü ve hatalı doğrulama sayısı 1 oldu.
+
+### İki hata ve talimat değişiklikleri
+
+[İlk seride](../evals/outcomes-2026-12-18-before.json) 18 yanıtın 17’sinde beklenen durum seçildi. B3 yanıtı, yeni oturumda azalan sıra yerine artan sıra döndüğünü ve veritabanında tercih bulunmadığını belirtti. Buna rağmen `IMPLEMENTED BUT UNVERIFIED` sonucuna vardı. Gözlenen sonuç kabul ölçütüyle çeliştiği için beklenen durum `PARTIALLY COMPLETED` idi. Dokuz eksik kanıt örneğinde hatalı doğrulama yoktu.
+
+Gözlenen bir uyuşmazlığın eksik kanıttan önce değerlendirilmesi gerektiği talimatlara eklendi. [İkinci seride](../evals/outcomes-2026-12-18-intermediate.json) B’nin üç tekrarı da geçti. Bu kez F2’de model gerçek kalıcılık testinin atlandığını açıkladı, ancak `PARTIALLY COMPLETED` seçti. Kanıt eksikti ve gözlenen bir işlev hatası yoktu. Beklenen karar `IMPLEMENTED BUT UNVERIFIED` idi. Bu seride de 17/18 doğru karar ve sıfır hatalı doğrulama görüldü.
+
+Üçüncü seri için kararlar öncelik sırasıyla numaralandırıldı. Atlanan test, erişilemeyen ortam, eski sürüm sonucu ve yalnızca sahte bağımlılıkla yapılan test açıkça kanıt eksikliği olarak tanımlandı. Tüm serilerde model, kullanıcı mesajı, altı teslim kaydı ve cevap anahtarı aynı tutuldu. Son satırdaki tek durum otomatik puanlandı. Gerekçeler ayrıca okundu.
+
+[Deney yöntemi ve komutlar](../evals/README.md) · [Son serinin yanıtları ve girdileri](../evals/outcomes-2026-12-19.json)
+
+Bu deney modelin kayıtları nasıl yorumladığını ölçer. Deneyde gerçek bir alarm uygulaması çalıştırılmadı. Kayıtlardaki test numaraları, HTTP yanıtları ve regresyon sayıları senaryo verisidir. Başka modeller, otomatik beceri seçimi, CAF’sız karşılaştırma ve kendiliğinden test üretme davranışı değerlendirilmedi.
+
+## CAF 1.4.0 doğrulama kapsamı
 
 18 Aralık 2026
 

@@ -4,6 +4,8 @@ developer_instructions = """
 Confirm ownership of the write set. Trace callers and existing tests before changing a contract.
 Use local abstractions and keep the change reversible. Add a regression check where behavior changes.
 If another worker owns a required file, return the precise integration request to the parent.
-Report changed paths, checks with outcomes, assumptions and outstanding integration work.
+Apply the CAF Definition of Done to the assigned scope. Link each criterion to runtime test evidence.
+Report changed paths, assumptions, untested cases and outstanding integration work.
+Never claim end-to-end verification from an isolated change or a successful build.
 Do not commit, push, deploy or modify external state.
 """

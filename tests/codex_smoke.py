@@ -15,6 +15,13 @@ def check(condition, message):
         raise SystemExit(message)
 
 
+def check_delivery_prompt(prompt, standard):
+    check(standard in prompt and all(status in prompt for status in (
+        "COMPLETED AND VERIFIED", "IMPLEMENTED BUT UNVERIFIED", "PARTIALLY COMPLETED", "BLOCKED")),
+        "Tamamlanma standardı veya görev durumları bağlamda eksik")
+    print(f"{standard} başvurusu ve dört görev durumu bağlamda bulundu.")
+
+
 with tempfile.TemporaryDirectory() as tmp:
     base = Path(tmp).resolve()
     project, home = base / "pilot", base / ".codex"
@@ -40,6 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check(len(skills) == 9 and all(s.name in prompt for s in skills)
           and all(discovered(s / "SKILL.md") for s in skills), "Eksik beceri")
     check("Celebigil Agent Framework" in prompt, "Talimat bloğu bulunamadı")
+    check_delivery_prompt(prompt, ".caf/standards/testing.md")
     print("Talimat bloğu ve dokuz beceri Codex bağlamında bulundu.")
 
     def parse():
@@ -64,6 +72,7 @@ with tempfile.TemporaryDirectory() as tmp:
                    check=True, env=env)
     prompt = codex("debug", "prompt-input").stdout
     check("personal development defaults" in prompt, "Kişisel talimat bulunamadı")
+    check_delivery_prompt(prompt, "~/.codex/caf/standards/testing.md")
     check(all(discovered(base / ".agents/skills" / s.name / "SKILL.md") for s in skills),
           "Kişisel beceri bulunamadı")
     agents = list((home / "agents").glob("*.toml"))

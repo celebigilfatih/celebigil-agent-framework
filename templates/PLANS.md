@@ -14,4 +14,4 @@ Identify the last safe state and a rollback check before persistent changes.
 
 ## Handoff
 
-Record the current state, reproducible commands, remaining checks and next action.
+Map each acceptance criterion to its test, expected and observed outcomes. Record remaining checks and the next action. Finish with one task status from `standards/testing.md`, separate from milestone progress.

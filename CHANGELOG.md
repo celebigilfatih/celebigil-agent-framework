@@ -1,5 +1,11 @@
 # Sürüm geçmişi
 
+## 1.5.0 · 19 Aralık 2026
+
+- Proje ve kişisel kurulumlara sekiz maddelik tamamlanma standardı, kabul ölçütü başına test kanıtı ve dört görev durumu eklendi. `caf-feature` değerlendirmesi eksik kanıt ile başarısız testi ayrı ele alıyor.
+- Mühendislik ve kalite kontrol ajanları ile görev ve plan şablonları güncellendi. Kurucu eksik durum adlarını ve atlanan standart maddelerini denetler.
+- [Model değerlendirmesi](docs/validation.md) altı senaryonun üçer tekrarını kapsar. Son seride 18 kararın tamamı doğru çıktı. Kayıtlar çevrimdışı yeniden puanlanabilir.
+
 ## 1.4.0 · 18 Aralık 2026
 
 - Yerel Windows kurulumu, güncelleme, geri alma ve kullanıcıya özel Görev Zamanlayıcı desteği eklendi. WSL gerekli değildir.

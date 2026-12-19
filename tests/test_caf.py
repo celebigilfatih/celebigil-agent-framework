@@ -17,6 +17,16 @@ caf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(caf)
 
 
+def check_delivery_rules(test, root, guide, resources):
+    instructions = (root / guide).read_text(encoding="utf-8")
+    test.assertIn(f"{resources}/standards/testing.md", instructions)
+    standard = (root / resources / "standards/testing.md").read_text(encoding="utf-8")
+    for status in ("COMPLETED AND VERIFIED", "IMPLEMENTED BUT UNVERIFIED",
+                   "PARTIALLY COMPLETED", "BLOCKED"):
+        test.assertIn(status, instructions)
+        test.assertIn(status, standard)
+
+
 def cli_command(op):
     if os.name == "nt":
         return [sys.executable, "-I", "-B", "-X", "utf8", ROOT / "scripts/caf.py", op]
@@ -54,6 +64,7 @@ class Distribution(unittest.TestCase):
 
     def test_installed_payload_and_noop(self):
         self.cli("--apply", "--profile", "pozitif-os")
+        check_delivery_rules(self, self.root, "AGENTS.md", ".caf")
         state = json.loads((self.root / caf.STATE).read_bytes())
         self.assertEqual(state["version"], (ROOT / "VERSION").read_text().strip())
         self.assertEqual(state["profile"], "pozitif-os")
@@ -249,6 +260,22 @@ class Distribution(unittest.TestCase):
                 with patch.object(caf, "source", corrupt), self.assertRaises(ValueError):
                     caf.validate()
 
+    def test_incomplete_delivery_rules_rejected(self):
+        source = caf.source
+        standard = "standards/testing.md"
+        incomplete = "\n".join(line for line in source(standard).splitlines() if not line.startswith("5. "))
+        with patch.object(caf, "source", lambda rel: incomplete if rel == standard else source(rel)):
+            with self.assertRaisesRegex(ValueError, "sekiz"):
+                caf.validate()
+        for path in ("templates/GLOBAL.md", "templates/AGENTS.md", "standards/testing.md",
+                     f"{caf.SKILLS}/caf-feature/SKILL.md", "evals/scenarios.json"):
+            with self.subTest(path=path):
+                def omit_status(rel):
+                    data = source(rel)
+                    return data.replace("IMPLEMENTED BUT UNVERIFIED", "DONE") if rel == path else data
+                with patch.object(caf, "source", omit_status), self.assertRaisesRegex(ValueError, "durum"):
+                    caf.validate()
+
 
 class GlobalInstallation(unittest.TestCase):
     def setUp(self):
@@ -276,6 +303,7 @@ class GlobalInstallation(unittest.TestCase):
         self.run_global()
         self.assertEqual(len(list(self.home.rglob("*"))), 3)
         self.run_global("--apply")
+        check_delivery_rules(self, self.home, ".codex/AGENTS.md", ".codex/caf")
         self.assertTrue(self.guide.read_bytes().startswith(guide))
         self.assertEqual(self.cfg.read_bytes(), config)
         manifest = json.loads(self.state.read_bytes())

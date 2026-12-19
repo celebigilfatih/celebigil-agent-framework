@@ -9,4 +9,12 @@ Express the main outcome and a rejected or empty input as observable examples. L
 
 Implement the smallest complete path from input to observable result. Reuse validation and permission checks at the authoritative layer. Handle failure without losing user state. Keep unrelated refactors separate.
 
-Exercise the examples and one existing consumer. For schema changes document compatibility and recovery before execution. Return changed paths, checks with outcomes, any rollout prerequisites and remaining gaps.
+For schema changes document compatibility and recovery before execution. Follow the CAF Definition of Done in the available testing standard. Run the user journey end to end against the real frontend and backend. For persistent changes, read back committed data in a fresh session. Exercise failure and unauthorized cases, check for unintended effects and run regressions including an existing consumer.
+
+Return changed paths, rollout prerequisites and a test or reproduction step with expected and observed results for every acceptance criterion. Explain inapplicable checks and identify gaps. Never infer runtime success from code or a build.
+
+End every task with exactly one status. Compare actual and expected behavior before choosing it. Apply the first matching rule.
+  1. No deliverable is possible because of a blocker → `BLOCKED`.
+  2. Some work exists and a requested change is missing or a test observed the wrong behavior → `PARTIALLY COMPLETED`. An observed mismatch is a failure even if the build passed.
+  3. Implementation is complete, no failure was observed, but any required proof is missing → `IMPLEMENTED BUT UNVERIFIED`. Skipped tests, unavailable environments, stale results and mock-only checks are evidence gaps. They do not mean the implementation is partial.
+  4. All requirements are met and all required checks passed with concrete evidence → `COMPLETED AND VERIFIED`.

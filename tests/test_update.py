@@ -116,11 +116,32 @@ class Installation(unittest.TestCase):
     def install(self, version=None):
         caf.personal_install(self.home, version or self.version, True, False)
 
-    def test_130_to_140(self):
+    def test_130_to_current(self):
         self.install("1.3.0")
         before = self.files()
         self.install()
         self.assertEqual(client.installed(self.home), self.version)
+        caf.personal_install(self.home, self.version, True, True)
+        self.assertEqual(before, self.files())
+
+    def test_140_delivery_rules_and_restore(self):
+        source = caf.source
+
+        def old_source(path):
+            if path in ("templates/GLOBAL.md", "standards/testing.md", ".agents/skills/caf-feature/SKILL.md"):
+                return "Earlier delivery instructions"
+            return source(path)
+
+        with patch.object(caf, "source", old_source):
+            self.install("1.4.0")
+        before = self.files()
+        self.install()
+        self.assertEqual(client.installed(self.home), self.version)
+        for path in (".codex/AGENTS.md", ".codex/caf/standards/testing.md", ".agents/skills/caf-feature/SKILL.md"):
+            text = (self.home / path).read_text(encoding="utf-8")
+            for status in caf.TASK_STATUSES:
+                self.assertIn(status, text)
+        self.assertEqual((self.home / caf.CONFIG).read_bytes(), before[Path(caf.CONFIG)])
         caf.personal_install(self.home, self.version, True, True)
         self.assertEqual(before, self.files())
 
@@ -171,9 +192,9 @@ class Installation(unittest.TestCase):
         self.assertEqual(before, self.files())
 
     def test_failed_candidate_tests_block_application(self):
-        self.install()
+        self.install("1.4.0")
         before = self.files()
-        with patch.object(client, "candidate", return_value=("v1.4.1", SHA)), \
+        with patch.object(client, "candidate", return_value=("v" + self.version, SHA)), \
                 patch.object(client, "checkout"), \
                 patch.object(client, "run", side_effect=client.Stop("failure")) as command, \
                 self.assertRaises(client.Stop):
@@ -182,7 +203,7 @@ class Installation(unittest.TestCase):
         self.assertEqual(before, self.files())
 
     def test_release_preview_apply_and_recheck(self):
-        self.install()
+        self.install("1.4.0")
         before = self.files()
         original = client.run
 
@@ -201,12 +222,12 @@ class Installation(unittest.TestCase):
                 return
             return original(command, **options)
 
-        with patch.object(client, "candidate", side_effect=[("v1.4.1", SHA)]*2 + [None]), \
+        with patch.object(client, "candidate", side_effect=[("v" + self.version, SHA)]*2 + [None]), \
                 patch.object(client, "checkout", checkout), patch.object(client, "run", run):
             client.update(self.home, False)
             self.assertEqual(before, self.files())
             client.update(self.home, True)
-            self.assertEqual(client.installed(self.home), "1.4.1")
+            self.assertEqual(client.installed(self.home), self.version)
             self.assertTrue((self.home / client.CLIENT).read_text().endswith("# next release\n"))
             upgraded = self.files()
             client.update(self.home, True)

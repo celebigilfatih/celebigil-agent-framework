@@ -1,6 +1,6 @@
 # CAF kişisel güncellemeleri
 
-1.4.0 sürümünde zamanlayıcı isteğe bağlıdır. [Yeni bilgisayarda kurulumu](GitHub-Kurulum-Promptu.md) bir kez tamamlayın. CAF deposu kapalıyken ve Codex çalışmıyorken de kullanıcı oturumundaki zamanlayıcı çalışır. Otomatik işlem model çağrısı yapmaz. Proje kopyaları ve geliştirme klasörü aynı kalır.
+1.5.0 sürümünde zamanlayıcı isteğe bağlıdır. [Yeni bilgisayarda kurulumu](GitHub-Kurulum-Promptu.md) bir kez tamamlayın. CAF deposu kapalıyken ve Codex çalışmıyorken de kullanıcı oturumundaki zamanlayıcı çalışır. Otomatik işlem model çağrısı yapmaz. Proje kopyaları ve geliştirme klasörü aynı kalır.
 
 ## Windows 10 ve 11
 

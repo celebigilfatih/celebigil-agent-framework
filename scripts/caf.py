@@ -31,6 +31,8 @@ WORKFLOWS = "init update ui-audit ui-redesign ui-polish feature debug security r
 PROFILES = "generic pozitif-os pozitifikir-web mecra infrascope threatscope pozitif-intelligence".split()
 GUIDES = "engineering design security deployment testing".split()
 TEMPLATES = "PLANS.md TASK.md ADR.md".split()
+TASK_STATUSES = {"COMPLETED AND VERIFIED", "IMPLEMENTED BUT UNVERIFIED",
+                 "PARTIALLY COMPLETED", "BLOCKED"}
 
 
 def require(ok, message):
@@ -118,7 +120,16 @@ def validate():
     names = {"caf-" + w for w in WORKFLOWS}
     for name in sorted(names):
         validate_skill(name)
-    for rel in ["AGENTS.md", "templates/AGENTS.md", "templates/GLOBAL.md", "scripts/update.py",
+    for rel in ("templates/AGENTS.md", "templates/GLOBAL.md", "standards/testing.md",
+                f"{SKILLS}/caf-feature/SKILL.md"):
+        content = source(rel)
+        if rel == "standards/testing.md":
+            checks = content.partition("## Feature verification")[2].partition("\n## ")[0]
+            require(re.findall(r"^(\d+)\. \S", checks, re.MULTILINE) == list("12345678"),
+                    "Tamamlanma standardında sekiz sıralı kontrol bekleniyor")
+        for status in TASK_STATUSES:
+            require(f"`{status}`" in content, f"Eksik görev durumu {status} · {rel}")
+    for rel in ["AGENTS.md", "scripts/update.py",
                 "scripts/caf_windows.py",
                 "scripts/update.sh", "scripts/auto-update.sh", "scripts/enable-auto-update.sh",
                 "scripts/disable-auto-update.sh", "scripts/update-status.sh",
@@ -135,6 +146,11 @@ def validate():
         require(case["profile"] in PROFILES and case["fixture"] and case["prompt"]
                 and isinstance(case["checks"], list) and len(case["checks"]) >= 3
                 and all(case["checks"]), f"Geçersiz senaryo {case['skill']}")
+        if case["skill"] == "caf-feature":
+            outcomes = case.get("outcomes")
+            require(isinstance(outcomes, dict) and set(outcomes) == TASK_STATUSES
+                    and all(isinstance(v, str) and v.strip() for v in outcomes.values()),
+                    "caf-feature görev durumları eksik veya geçersiz")
     return version
 
 

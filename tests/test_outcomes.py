@@ -1,4 +1,5 @@
 """Offline regression checks for the task outcome evaluator."""
+import json
 from pathlib import Path
 import runpy
 import unittest
@@ -9,6 +10,19 @@ grade = outcomes["grade"]
 
 
 class Outcomes(unittest.TestCase):
+    def test_specialist_eval_coverage(self):
+        roles = runpy.run_path(str(ROOT / "evals/run_specialists.py"))
+        self.assertEqual(set(roles["CASES"]), {"caf_backend", "caf_frontend", "caf_database"})
+        for role, (file, _) in roles["CASES"].items():
+            scenario, instructions = roles["scenario"](ROOT, role)
+            self.assertIn(file, scenario["prompt"])
+            self.assertIn("Definition of Done", instructions)
+            self.assertIn("caf_qa", instructions)
+        report = json.loads((ROOT / "evals/specialists.json").read_bytes())
+        report["trials"].pop()
+        with self.assertRaises(ValueError):
+            roles["check"](report)
+
     def test_final_line(self):
         for status in outcomes["STATUSES"]:
             self.assertEqual(grade(f"Bir gözlem.\r\n\r\n{status}\r\n"), status)

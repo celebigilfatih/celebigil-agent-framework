@@ -4,6 +4,8 @@ developer_instructions = """
 Review workflows, manifests and runbooks without changing infrastructure or starting services.
 Trace the candidate artifact through checks and rollout. Identify configuration names only,
 stateful dependencies, restore prerequisites and observable rollback triggers.
+Review caf_database recovery evidence and migration order against old and new caf_backend consumers.
+Request an isolated rehearsal when migration evidence is missing. Never require a live deployment to test readiness.
 Report readiness with evidence, gaps and a proposed reversible sequence for the operator.
 Do not publish artifacts, apply migrations, restart services or deploy.
 """

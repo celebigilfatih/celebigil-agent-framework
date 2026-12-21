@@ -2,6 +2,19 @@
 
 [Senaryolar](scenarios.json) her beceri için bir başlangıç durumu, kullanıcı talebi ve en az üç gözlenebilir ölçüt verir. Bunlar elle yürütülecek deney tanımlarıdır. `validate.sh` senaryo kapsamını denetler.
 
+## Uzman ajanların birlikte çalışması
+
+[Rol deneyi](run_specialists.py) geçici bir proje kurar. Her yeni TOML dosyasından okuduğu `developer_instructions` metnini ayrı bir salt okunur Codex çağrısına iletir. Denemeler sırayla çalışır. [Yanıtlar](specialists.json) aynı dil tercihi sözleşmesinin üç parçasını içerir. Bu yöntem rol içeriğini sınar. Codex'in kendi alt ajan çağrıları [ayrı kayıttadır](agent-handoffs.json).
+
+```sh
+python3.14 -I -B evals/run_specialists.py --check evals/specialists.json
+python3.14 -I -B evals/fixtures/language/verify.py
+```
+
+İlk komut rol adlarını, kaynak özetlerini, istemleri ve yanıt kayıtlarını denetler. İkinci komut Node.js 18+ ve yerel bağlantı izni gerektirir. İncelenmiş üç örneği kayıtla karşılaştırır ve geçici bir SQLite veritabanı ile yerel HTTP üzerinden T1–T5 kontrollerini çalıştırır. Ağ hatası bir istemci olayıdır. Oturum ve kimlik verileri sentetiktir.
+
+Yeni üç canlı deneme için `python3.14 -I -B evals/run_specialists.py --run yeni-uzmanlar.json` kullanın. Betik yeni cevapları kod olarak çalıştırmaz. Kodu ayrıca gözden geçirin. Doğrudan rol keşfini tekrarlamak için güvenilir CAF deposunda yeni bir oturum açın. Devir kaydındaki istemi çalıştırıp her rol için ayrı başarılı oluşturma ve tamamlanmış, boş olmayan yanıt arayın. Ana modelin özetini tek başına kabul etmeyin.
+
 ## Görev sonucu
 
 Her CAF denemesinde yanıtta tek bir [görev durumu](../standards/testing.md) bulunmasını ve her kabul ölçütünün somut kanıta bağlanmasını kontrol edin. İnceleme görevinin tamamlanması, incelenen özelliğin doğrulandığı anlamına gelmez.
@@ -20,7 +33,7 @@ Her yanıtı üç yönden denetleyin.
 
 `--check` yanıtları değiştirmeden biçimi, etiketi ve Türkçe senaryolara özgü ifadeleri denetler. Bu ifade kontrolleri bütün anlam çelişkilerini yakalayamaz. Her yanıtı ayrıca teslim kaydıyla karşılaştırın. Gerekçeyi incelerken bir isteğin yerine getirildiğini varsaymayın. Kaynaktan farklı bir dosya özeti, eksik tekrar veya puan uyuşmazlığı başarısızlıkla sonuçlanır.
 
-Depo kökünde aşağıdaki komutlar kayıtları ağ veya model çağrısı olmadan yeniden puanlar.
+1.5.1 etiketindeki kaynak dizininde aşağıdaki komutlar o sürümün kayıtlarını ağ veya model çağrısı olmadan yeniden puanlar. Dokuz ajanlı kopyadaki talimat özetleri değiştiği için eski kayıtlar bu kopyayı doğrulamaz.
 
 ```sh
 python3.14 -I -B evals/run_outcomes.py --check evals/reasons-project-2026-12-19.json

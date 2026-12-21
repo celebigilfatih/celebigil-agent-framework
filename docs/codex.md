@@ -1,5 +1,7 @@
 # Codex ile uyumluluk
 
+CAF 1.6.0 [OpenAI özel ajan şemasındaki](https://learn.chatgpt.com/docs/agent-configuration/subagents) aynı üç zorunlu alanı kullanır. Yeni ajanlar için model, izin, güven veya eşzamanlılık ayarı eklenmez. Kurulu dizinin güvenilir olduğu yeni bir Codex oturumunda rollerin gerçekten çağrılabildiğini kontrol edin. Bir TOML dosyasının ayrıştırılması tek başına çağrı kanıtı sağlamaz.
+
 CAF 1.3.0 için 18 Aralık 2026 tarihinde [yerel beceri keşfi](https://learn.chatgpt.com/docs/build-skills) doğrulandı. `$caf-update` standart beceri yollarını kullanır. Zamanlayıcı Codex dışında, kullanıcı oturumunda çalışır. [Kurulum ve sınırlar](Otomatik-Guncelleme.md)
 
 14 Aralık 2026 tarihinde incelenen resmî OpenAI belgeleri ve CAF 1.1.0 kararları aşağıdadır.

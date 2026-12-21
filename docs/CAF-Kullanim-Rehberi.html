@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="CAF 1.5.1 için Türkçe Codex kullanım rehberi. Dokuz beceri, altı uzman ajan ve kopyalanabilir görev örnekleri.">
+<meta name="description" content="CAF 1.6.0 için Türkçe Codex kullanım rehberi. Dokuz beceri, dokuz uzman ajan ve kopyalanabilir görev örnekleri.">
 <title>CAF kullanım rehberi | Celebigil Agent Framework</title>
 <style>
 :root{color-scheme:light;--bg:#fff;--side:#f7f9f9;--fg:#142631;--p:#425462;--sub:#596d77;--edge:#dfe6e7;--teal:#007266;--mint:#dcf4ee;--panel:#102631;--panelink:#edf7f7;--head:68px;--rail:254px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -156,9 +156,9 @@ figure,tr,.table,.topic{break-inside:avoid}h2,h3,.cmd{break-after:avoid}
 </aside>
 <main>
 <div class="hero"><div>
-<div class="eyebrow">Celebigil Agent Framework <span class="ver">v1.5.1</span></div>
+<div class="eyebrow">Celebigil Agent Framework <span class="ver">v1.6.0</span></div>
 <h1>CAF kullanım rehberi</h1>
-<p><strong>Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.</strong> Bu rehber CAF 1.5.1 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.</p>
+<p><strong>Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.</strong> Bu rehber dokuz ajanlı CAF 1.6.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.</p>
 </div>
 <svg class="illustration" viewBox="0 0 280 226" aria-hidden="true">
 <defs>
@@ -249,7 +249,8 @@ figure,tr,.table,.topic{break-inside:avoid}h2,h3,.cmd{break-after:avoid}
 <p><strong>Beceri</strong> görevin nasıl ele alınacağını tarif eder. <strong>Ajan</strong> sınırlarını belirlediğin bir işi üstlenir. Örneğin <code>$caf-debug</code> hata araştırma yöntemini seçer. <code>caf_qa</code> ise düzeltmenin işe yarayıp yaramadığını bağımsız olarak kontrol edebilir.</p>
 </section>
 <section id="roller" class="topic"><h3>Hangi uzmana ne vermelisin?<a class="anchor" href="#roller" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
-<div class="table"><table><thead><tr><th scope="col">Ajan adı</th><th scope="col">Verebileceğin iş</th></tr></thead><tbody><tr><td><code>caf_architect</code></td><td>İki mimari seçeneği ve eski sürümlerle uyumu karşılaştır.</td></tr><tr><td><code>caf_design</code></td><td>Görsel hiyerarşiyi ve klavye akışını incele.</td></tr><tr><td><code>caf_engineering</code></td><td>Belirlenen dosyalarda değişikliği uygula ve test ekle.</td></tr><tr><td><code>caf_qa</code></td><td>Kabul ölçütlerini bağımsız test et, eksikleri bildir.</td></tr><tr><td><code>caf_security</code></td><td>Yetkileri ve hassas verilerin nasıl işlendiğini incele.</td></tr><tr><td><code>caf_devops</code></td><td>Yayın adımlarını ve geri dönüş koşullarını değerlendir.</td></tr></tbody></table></div>
+<div class="table"><table><thead><tr><th scope="col">Ajan adı</th><th scope="col">Verebileceğin iş</th></tr></thead><tbody><tr><td><code>caf_architect</code></td><td>İki mimari seçeneği ve eski sürümlerle uyumu karşılaştır.</td></tr><tr><td><code>caf_design</code></td><td>Görsel hiyerarşiyi ve klavye akışını incele.</td></tr><tr><td><code>caf_backend</code></td><td>API sözleşmesini, iş kurallarını ve sunucudaki yetki kontrollerini uygula. Geçersiz ve yetkisiz istekleri sına.</td></tr><tr><td><code>caf_frontend</code></td><td>Bileşenleri, istemci durumunu ve API bağlantısını uygula. Klavye kullanımını, hata ve yeniden deneme akışını sına.</td></tr><tr><td><code>caf_database</code></td><td>Şemayı, kısıtları, indeksleri ve geçiş dosyalarını hazırla. İzinli geçici veritabanında kalıcılığı ve geri dönüşü sına.</td></tr><tr><td><code>caf_engineering</code></td><td>Küçük bir özelliği uçtan uca uygula veya uzmanların çalışmalarını sana ayrılmış dosyalarda birleştir.</td></tr><tr><td><code>caf_qa</code></td><td>Kabul ölçütlerini bağımsız test et, eksikleri bildir.</td></tr><tr><td><code>caf_security</code></td><td>Yetkileri ve hassas verilerin nasıl işlendiğini incele.</td></tr><tr><td><code>caf_devops</code></td><td>Yayın adımlarını ve geri dönüş koşullarını değerlendir.</td></tr></tbody></table></div>
+<blockquote>Dil tercihini katmanlara böl. caf_frontend seçim ve hata ekranını, caf_backend PUT /language isteğini ve yetki denetimini, caf_database kullanıcı ve kurum bazında tekillik kısıtını üstlensin. Önce sözleşmeyi netleştir. Her dosyaya tek sorumlu ata. caf_qa yeni oturumu, hatalı isteği ve yetkisiz erişimi bağımsız sınasın. Canlı veriye dokunma.</blockquote>
 <p>Küçük bir düzeltmede tek mesaj yeterli olabilir. <a target="_blank" rel="noopener noreferrer" href="https://learn.chatgpt.com/docs/agent-configuration/subagents">Alt ajanlar</a> kullanılabiliyorsa bağımsız incelemeleri açıkça iste. Aynı dosyanın düzenlenmesini tek kişiye veya ajana ver.</p>
 </section>
 <section id="plan" class="topic"><h3>Mecra örneğiyle plan, uygulama ve kontrol<a class="anchor" href="#plan" aria-label="Bölüm bağlantısı"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6m-4 8-2 2a4 4 0 0 1-6-6l3-3a4 4 0 0 1 6 0m0 4a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/></svg></a></h3>
@@ -277,7 +278,7 @@ figure,tr,.table,.topic{break-inside:avoid}h2,h3,.cmd{break-after:avoid}
 <p>Geri almadan önce zamanlayıcıyı kapat. Geri dönüşü önce <code>./scripts/global.sh --restore --dry-run</code> ile incele. Son kurulumu geri almaya karar verirsen <code>./scripts/global.sh --restore --apply</code> kullan. Yedekler <code>~/.codex/caf-backups/</code> altında kalır. Bu işlem <code>config.toml</code> dosyasını değiştirmez.</p>
 <p><strong>Yetkiyi açıkça belirt.</strong> Commit, push ve canlıya yayın için hangi işlemlere izin verdiğini yaz. Bir yayın incelemesi dağıtım izni vermez. <a target="_blank" rel="noopener noreferrer" href="https://github.com/celebigilfatih/celebigil-agent-framework#readme">CAF kurulum notları</a> daha ayrıntılı bilgi içerir.</p>
 </section>
-<footer><span>Celebigil Agent Framework 1.5.1</span><a href="#ust">Başa dön <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
+<footer><span>Celebigil Agent Framework 1.6.0</span><a href="#ust">Başa dön <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
 </main></div>
 <dialog aria-label="Rehberde ara"><div class="searchline"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></svg><input id="query" type="search" autocomplete="off" placeholder="Beceri, ajan veya konu ara…" aria-label="Arama metni"><button class="tool" id="close" aria-label="Aramayı kapat"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="results"></div></dialog>
 <div id="status" role="status"></div>
@@ -341,7 +342,7 @@ const synonyms={
  'caf-debug':'hata ayıklama sorun giderme',
  'caf-security':'güvenlik incelemesi veri koruma',
  'caf-release-review':'yayın sürüm dağıtım',
- 'basla':'hızlı başlangıç CAF 1.5.1',
+ 'basla':'hızlı başlangıç CAF 1.6.0',
  'guncelleme':'yedekleme yetki güncelleme geri alma'
 };
 const catalog=sections.map(s=>({id:s.id,title:s.querySelector('h2,h3').textContent,cmd:s.querySelector('.cmd')?.textContent||'',body:norm((synonyms[s.id]||'')+' '+s.textContent+' '+s.id+' '+(links.find(a=>a.hash==='#'+s.id)?.textContent||''))}));

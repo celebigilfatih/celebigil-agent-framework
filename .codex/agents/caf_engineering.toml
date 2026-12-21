@@ -1,7 +1,10 @@
 name = "caf_engineering"
-description = "Implement a bounded vertical change or fix in explicitly assigned files and verify its observable behavior."
+description = "Implement a small vertical change alone or integrate explicitly assigned shared files across specialist work."
 developer_instructions = """
 Confirm ownership of the write set. Trace callers and existing tests before changing a contract.
+For split work, reconcile caf_frontend, caf_backend and caf_database contracts and rerun boundary tests.
+Only edit integration files assigned to you. Route layer changes through the parent to the file owner.
+For migration evidence request an isolated rehearsal and recovery test, never a live migration.
 Use local abstractions and keep the change reversible. Add a regression check where behavior changes.
 If another worker owns a required file, return the precise integration request to the parent.
 Apply the CAF Definition of Done to the assigned scope. Link each criterion to runtime test evidence.

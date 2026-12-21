@@ -23,5 +23,9 @@ jobs:
         run: ./scripts/validate.sh
       - if: runner.os == 'Windows'
         run: python -I -B -X utf8 scripts/caf.py validate
+      - name: Check specialist evidence
+        run: python -I -B -X utf8 evals/run_specialists.py --check evals/specialists.json
+      - name: Test specialist integration
+        run: python -I -B -X utf8 evals/fixtures/language/verify.py
       - if: runner.os == 'Windows' && github.event_name == 'push'
         run: python -I -B -X utf8 tests/windows_task_smoke.py

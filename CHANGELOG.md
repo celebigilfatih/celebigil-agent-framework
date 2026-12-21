@@ -1,5 +1,10 @@
 # Sürüm geçmişi
 
+## 1.6.0 · 21 Aralık 2026
+
+- `caf_frontend`, `caf_backend` ve `caf_database` ile ajan sayısı dokuza çıktı. Proje ve kişisel kurulum, eşitleme, eski yedeklerin geri yüklenmesi ve ad çakışmaları bu roller için sınandı.
+- Uygulama dosyalarının sahipliği, sözleşme değişiklikleri, uzmanlar arası devir ve bağımsız doğrulama kuralları eklendi. [Dil tercihi deneyi](docs/validation.md) üç gerçek model çıktısını birlikte çalıştırıyor.
+
 ## 1.5.1 · 19 Aralık 2026
 
 - Teslim gerekçesi gözlenen sonuçlara dayanır. Erişim engeli nedeniyle çalışma başlayamadığında yapılmamış işlemler başarı olarak bildirilemez. Kalıcılık hatalarında beklenen değer, yeni oturumdaki değer ve veritabanı sonucu birlikte açıklanır.

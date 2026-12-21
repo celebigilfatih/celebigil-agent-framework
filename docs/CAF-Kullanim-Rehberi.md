@@ -1,6 +1,6 @@
 # CAF kullanım rehberi
 
-**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber CAF 1.5.1 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
+**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber dokuz ajanlı CAF 1.6.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
 
 ### Yeni projeyi başlatmak
 
@@ -114,10 +114,15 @@ Otomatik kontrolü açmak için “$caf-update Otomatik güncellemeyi etkinleşt
 | --- | --- |
 | caf_architect | İki mimari seçeneği ve eski sürümlerle uyumu karşılaştır. |
 | caf_design | Görsel hiyerarşiyi ve klavye akışını incele. |
-| caf_engineering | Belirlenen dosyalarda değişikliği uygula ve test ekle. |
+| caf_backend | API sözleşmesini, iş kurallarını ve sunucudaki yetki kontrollerini uygula. Geçersiz ve yetkisiz istekleri sına. |
+| caf_frontend | Bileşenleri, istemci durumunu ve API bağlantısını uygula. Klavye kullanımını, hata ve yeniden deneme akışını sına. |
+| caf_database | Şemayı, kısıtları, indeksleri ve geçiş dosyalarını hazırla. İzinli geçici veritabanında kalıcılığı ve geri dönüşü sına. |
+| caf_engineering | Küçük bir özelliği uçtan uca uygula veya uzmanların çalışmalarını sana ayrılmış dosyalarda birleştir. |
 | caf_qa | Kabul ölçütlerini bağımsız test et, eksikleri bildir. |
 | caf_security | Yetkileri ve hassas verilerin nasıl işlendiğini incele. |
 | caf_devops | Yayın adımlarını ve geri dönüş koşullarını değerlendir. |
+
+> Dil tercihini katmanlara böl. caf_frontend seçim ve hata ekranını, caf_backend PUT /language isteğini ve yetki denetimini, caf_database kullanıcı ve kurum bazında tekillik kısıtını üstlensin. Önce sözleşmeyi netleştir. Her dosyaya tek sorumlu ata. caf_qa yeni oturumu, hatalı isteği ve yetkisiz erişimi bağımsız sınasın. Canlı veriye dokunma.
 
 Küçük bir düzeltmede tek mesaj yeterli olabilir. [Alt ajanlar](https://learn.chatgpt.com/docs/agent-configuration/subagents) kullanılabiliyorsa bağımsız incelemeleri açıkça iste. Aynı dosyanın düzenlenmesini tek kişiye veya ajana ver.
 

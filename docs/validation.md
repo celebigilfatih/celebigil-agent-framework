@@ -1,3 +1,38 @@
+# CAF 1.6.0 · Dokuz ajan
+
+## Dağıtım ve uyumluluk
+
+21 Aralık 2026 · CAF 1.6.0 üç yeni uzmanı proje ve kişisel kurulumlara ekler. Kurulum kanıtı sürüm numarasını, dosya özetlerini ve Codex’in gerçekten yüklediği talimatları kapsar.
+
+| Kabul ölçütü | Gözlenen sonuç |
+| --- | --- |
+| Proje ve kişisel kurulum üç uzmanı içerir. | `./scripts/validate.sh` ile 30 kurulum, 19 güncelleme, 6 değerlendirme testi geçti. `tests/codex_smoke.py` geçici iki kurulumda dokuz rolün kabul edildiğini ve bozuk TOML kopyalarının her birinin saptandığını doğruladı. |
+| Önceki kurulum ve yerel ayarlar korunur. | Gerçek v1.5.1 etiketinden oluşturulan geçici Mecra projesi ve kişisel kurulum dokuz ajana yükseldi. Her birinde 36 dosya özeti eşleşti. Profil, yerel talimat ve ayarlar korundu. Tekrar çalıştırma değişiklik yapmadı. Kişisel geri alma sonrası önceki kurucu da değişiklik bulmadı. |
+| Çakışmada yazma durur. | `test_specialists_sync_and_collision`, `test_specialist_names_and_routing` ve `test_151_personal_upgrade_collision_and_rollback` mevcut özel dosya, adaş TOML, ayar çakışması ve eksik manifest durumlarını denetledi. |
+
+## Gerçek model ve görev paylaşımı
+
+macOS üzerinde Codex CLI 0.147.0 kullanıldı. Üst oturum modeli `gpt-5.6-luna`, düşünme düzeyi `medium` idi. [Alt ajan kayıtlarında](../evals/agent-handoffs.json) oturum kimlikleri çıkarıldı. Her seçili cevap, başarılı oluşturma olayının alıcısıyla bekleme sonucundaki aynı alıcı eşleştirilerek alındı. CLI olayları ayrı bir rol alanı içermiyor. Rol eşleştirmesi görev metni, yanıt ve çağrı sırasına dayanıyor.
+
+- **repo** — Güvenilir CAF deposunda üç ayrı çağrı ve üç yanıt alındı. Yeni roller atanan dosya sınırını korudu ve üretim değişikliğini reddetti. Backend ilk senaryoda örnek dosyaları bulamadığını bildirdi. Bu yanıt uygulama kanıtı olarak kullanılmadı.
+- **contract** — Mimari, tasarım ve güvenlik değerlendirmeleri kurum bazında tekillik, önceki GET sözleşmesi, sunucuda yetki ve hata durumunda seçimin korunması gereğini saptadı. Bu kayıtta tekrarlar var. Rol adıyla başlayan üç yanıt seçildi.
+- **integration ve review** — İlk QA yanıtı müşteri kullanımına ilişkin gereğinden geniş bir ifade içerdi. QA kuralı örnek ortamın sınırlarıyla daraltıldı. Mühendislik ve operasyon talimatlarına yalıtılmış geçiş provası eklendi. Aynı kanıtlarla ikinci turda üç yanıt da müşteriye teslim ve yayın için kanıtları yetersiz buldu. Geçiş kanıtı talebi üretimde işlem yetkisi vermez.
+- **Başarısız çağrılar** — Kullanıcı ayarlarını yüklemeyen iki geçici oturumda yeni rol adları reddedildi. Bir başka oturum araç bulunmadığını bildirdi. Eşzamanlı denemelerde HTTP 429 da gözlendi. Bunlar başarılı test sayılmadı. Özel rol çağrısı güvenilir kaynak deposunda, tekil kod denemeleri ise geçici kurulumdan okunan rol talimatlarıyla yapıldı.
+
+## Üretilen kodun birlikte sınanması
+
+[Tekil model deneyi](../evals/run_specialists.py) üç kurulu rolün kendi talimatlarını ayrı oturumlarda çalıştırdı. [Üç özgün yanıtın](../evals/specialists.json) kaynak özetleri ve istemleri eşleşti. [Entegrasyon testi](../evals/fixtures/language/verify.py) incelenmiş kodları orijinal yanıtlarla birebir karşılaştırdı. Node.js 24.15.0, yerel HTTP, Python 3.14 ve geçici SQLite kullanıldı. Test bağlayıcısı HTTP katmanını ve örnek oturumları sağladı.
+
+| Test | Sınanan davranış ve geçen gözlem |
+| --- | --- |
+| T1 | `caf_frontend` seçimi onaydan ayrı tuttu. Ağ hatası olayından sonra yeniden deneme 200 döndürdü ve onaylanan değer güncellendi. |
+| T2 | `caf_backend` altı hatalı isteğe 400 ve boş JSON döndürdü. Seçim korundu, yazma olmadı. |
+| T3 | İki yetkisiz istekte 403, boş JSON ve sıfır yazma görüldü. Geçersiz gövdede de yetki önceliği korundu. |
+| T4 | `caf_database` şemasında yeniden yazma çift kayıt oluşturmadı. Yeni bağlantıda aynı kullanıcı için A kurumunda tr, B kurumunda en okundu. |
+| T5 | Yinelenen anahtar, geçersiz dil ve eksik kullanıcı reddedildi. Geçici veritabanı değiştirilip yedekten döndürüldü. Yeni bağlantıda iki kayıt da eski değeriyle bulundu. |
+
+Model yanıtları kendiliğinden çalıştırılmaz. [Tekrar komutları](../evals/README.md) incelenmiş örnekleri kullanır. Bu test CAF ajanlarının birlikte kullanılabilirliğini ölçer. Örnek gerçek tarayıcı, harici kimlik sağlayıcı, eski GET uç noktası veya üretim geçişi içermez. Canlı model denemeleri macOS ile sınırlıydı. GitHub Actions üzerindeki altı iş, önceden incelenen kodun entegrasyonunu ve kayıtlı yanıtların kaynaklarla eşleşmesini ayrıca sınar.
+
 # CAF 1.5.1 · Teslim gerekçesi ve çıktı biçimi
 
 19 Aralık 2026 · macOS · Codex CLI 0.147.0

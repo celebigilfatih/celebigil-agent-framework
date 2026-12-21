@@ -1,6 +1,6 @@
 # Celebigil Agent Framework
 
-**CAF 1.5.1** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
+**CAF 1.6.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
 
 > $caf-ui-polish Medya kartlarındaki başlıkları hizala. PIDS bileşenlerini ve filtre davranışını koru. 375 ve 1440 piksel genişlikte uzun başlıklarla kontrol et.
 
@@ -76,7 +76,7 @@ macOS veya Linux üzerinde POSIX kabuğu ve Python 3.11+ yeterlidir. Üçüncü 
 
 ## Kişisel Codex kurulumu · CAF-002
 
-macOS veya Linux kullanıcı hesabındaki projelerde aynı altı ajanı ve dokuz beceriyi kullanmak için CAF kökünden çalıştırın. Kurucu standart `~/.codex` dizinini bekler. Önizleme dosya yazmaz.
+macOS veya Linux kullanıcı hesabındaki projelerde aynı dokuz ajanı ve dokuz beceriyi kullanmak için CAF kökünden çalıştırın. Kurucu standart `~/.codex` dizinini bekler. Önizleme dosya yazmaz.
 
 ```sh
 ./scripts/global.sh --dry-run
@@ -122,7 +122,7 @@ hedef="/tam/yol/pozitif-os"
 Yeni CAF sürümünü aldıktan sonra `./scripts/sync.sh "$hedef"` ile planı inceleyin. `./scripts/sync.sh "$hedef" --apply` ile uygulayın. Profil belirtilmezse kurulu profil korunur. Profil değiştirmek için iki aşamada da `--profile` ekleyin.
 
 - Kurulum etkin kök talimat dosyasına `<!-- CAF:BEGIN -->` ve `<!-- CAF:END -->` arasında bir bölüm ekler. Proje kurallarınızı bu bölümün dışında tutun. Mevcut dosyanın önceki içeriği ve sonradan eklediğiniz dış metin korunur.
-- Dağıtım altı ajanı, dokuz beceriyi, seçilen `.caf/profile.md` dosyasını, standartları ve üç şablonu içerir. `.caf/manifest.json` sürümü, profili, dosya özetlerini ve talimat bölümünün özetini saklar. Ekip içinde eşitlemek için manifesti de dağıtımla birlikte sürüm kontrolünde tutun.
+- Dağıtım dokuz ajanı, dokuz beceriyi, seçilen `.caf/profile.md` dosyasını, standartları ve üç şablonu içerir. `.caf/manifest.json` sürümü, profili, dosya özetlerini ve talimat bölümünün özetini saklar. Ekip içinde eşitlemek için manifesti de dağıtımla birlikte sürüm kontrolünde tutun.
 - Kurucu mevcut `.codex/config.toml` dosyasını değiştirmez. Kapalı ajanlar, bilinen ad çakışmaları, değişmiş yönetilen dosyalar ve hedef yollardaki sembolik bağlantılar yazmayı durdurur. Denetim proje köküyle sınırlıdır. Bağlı üçüncü taraf becerileri, farklı YAML biçimleri veya üst dizin ayarları ayrıca incelenmelidir.
 - Yerel değişiklikte otomatik üzerine yazma yoktur. Çakışan dosyayı kurulu sürümle karşılaştırın. Projeye özgü kuralları CAF bölümü dışına, özel becerileri farklı isimli bir klasöre alın. Eski yönetilen içeriği geri yükledikten sonra önizlemeyi yineleyin.
 - Üzerine yazılacak dosyalar önce `.caf/backups/caf-…/` altında göreli yollarıyla yedeklenir. Yedekleri paylaşmayın. Yakalanan yazma hatasında araç yaptığı dosya değişikliklerini geri almaya çalışır. Güç kaybına karşı proje yedeğinizi ayrıca koruyun.
@@ -144,16 +144,23 @@ Yeni CAF sürümünü aldıktan sonra `./scripts/sync.sh "$hedef"` ile planı in
 
 ## Uzman ajanlar
 
+CAF 1.6.0 dokuz ajan içerir. Yeni roller için güncel kaynakla kurulan güvenilir bir projede yeni Codex oturumu açın.
+
 | Ajan | Sorumluluk |
 | --- | --- |
 | `caf_architect` | Mimari seçenekler ve uyumluluk |
 | `caf_design` | Kullanıcı akışları ve görsel tutarlılık |
-| `caf_engineering` | Atanan dosyalarda uygulama ve regresyon testleri |
+| `caf_backend` | API sözleşmesini, iş kurallarını ve sunucudaki yetki kontrollerini uygula. Geçersiz ve yetkisiz istekleri sına. |
+| `caf_frontend` | Bileşenleri, istemci durumunu ve API bağlantısını uygula. Klavye kullanımını, hata ve yeniden deneme akışını sına. |
+| `caf_database` | Şemayı, kısıtları, indeksleri ve geçiş dosyalarını hazırla. İzinli geçici veritabanında kalıcılığı ve geri dönüşü sına. |
+| `caf_engineering` | Küçük bir özelliği uçtan uca uygula veya uzmanların çalışmalarını sana ayrılmış dosyalarda birleştir. |
 | `caf_security` | Yetki ve veri koruma incelemesi |
 | `caf_qa` | Kabul ölçütlerinin bağımsız doğrulanması |
 | `caf_devops` | Dağıtım ve geri dönüş koşulları |
 
-Örnek görevde uzmanları açıkça seçebilirsiniz.
+İş paylaşımı için [mühendislik standardını](standards/engineering.md) izleyin. Uzmanları açıkça seçebilirsiniz.
+
+> Dil tercihini katmanlara böl. caf_frontend seçim ve hata ekranını, caf_backend PUT /language isteğini ve yetki denetimini, caf_database kullanıcı ve kurum bazında tekillik kısıtını üstlensin. Önce sözleşmeyi netleştir. Her dosyaya tek sorumlu ata. caf_qa yeni oturumu, hatalı isteği ve yetkisiz erişimi bağımsız sınasın. Canlı veriye dokunma.
 
 > Medya ekranındaki değişikliği incele. caf_design görsel tutarlılığı, caf_qa filtreleme ve seçim akışını bağımsız kontrol etsin. Dosya değiştirmeden bulguları kanıtlarıyla birleştir.
 

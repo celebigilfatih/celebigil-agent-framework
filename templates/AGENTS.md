@@ -4,6 +4,7 @@
 - Check `.caf/profile.md` for project priorities. Consult only the relevant guides in `.caf/standards/` (engineering, design, testing, security, deployment). Confirm assumptions against the project.
 - State acceptance criteria for complex work. Use `.caf/templates/PLANS.md` for multi-stage work when useful. Keep simple tasks direct.
 - Use specialized workflows when their scope matches. Delegate only when authorized and useful. Give each writable file one owner and integrate the results before verification.
+- For delegated implementation, use caf_frontend for client state and UI, caf_backend for APIs and server rules, and caf_database for schema and migrations. Use caf_engineering for a small vertical change or explicitly assigned integration files. Agree contracts first. Keep the parent responsible for integration and caf_qa responsible for independent verification.
 - Keep credentials and personal data out of prompts, logs and examples. Preserve existing backups and checks. Require explicit authorization for commits, pushes, destructive operations and production changes.
 - Apply the Definition of Done in `.caf/standards/testing.md`. Test the running feature end to end, including frontend and backend integration, applicable persistence, failure and unauthorized cases, and regressions. Link each acceptance criterion to test evidence. Report changed paths, skipped checks with reasons and remaining risks.
 - End every task with exactly one status. Compare actual and expected behavior before choosing it. Apply the first matching rule.

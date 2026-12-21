@@ -7,6 +7,8 @@ description: "Deliver a new user-visible capability or API behavior across the r
 
 Express the main outcome and a rejected or empty input as observable examples. Locate the closest working flow, its public contract and existing tests. Identify data, access and compatibility impacts before extending it.
 
+Delegate only when authorized. For split work, agree on a single owner per file and the API, errors and storage invariants first. Use caf_frontend for UI and client state, caf_backend for server rules and APIs, caf_database for schema and migration artifacts. Use caf_engineering for a small vertical change or separate integration files. Consult caf_architect for compatibility and caf_design for interactions. The parent resolves conflicts and integrates. Request independent caf_qa verification, caf_security access review and caf_devops rollout review as applicable. Review assignments grant no deployment or migration permission.
+
 Implement the smallest complete path from input to observable result. Reuse validation and permission checks at the authoritative layer. Handle failure without losing user state. Keep unrelated refactors separate.
 
 For schema changes document compatibility and recovery before execution. Follow the CAF Definition of Done in the available testing standard. Run the user journey end to end against the real frontend and backend. For persistent changes, read back committed data in a fresh session. Exercise failure and unauthorized cases, check for unintended effects and run regressions including an existing consumer.

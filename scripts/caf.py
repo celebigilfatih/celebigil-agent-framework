@@ -26,7 +26,9 @@ SKILLS = ".agents/skills"
 STATE = ".caf/manifest.json"
 START = b"<!-- CAF:BEGIN -->"
 END = b"<!-- CAF:END -->"
-ROLES = "architect design engineering security qa devops".split()
+SPECIALISTS = ("backend", "frontend", "database")
+ROLES = ("architect", "design", "engineering", "security", "qa", "devops", *SPECIALISTS)
+SPECIALIST_FILES = {f"{AGENTS}/caf_{role}.toml" for role in SPECIALISTS}
 WORKFLOWS = "init update ui-audit ui-redesign ui-polish feature debug security release-review".split()
 PROFILES = "generic pozitif-os pozitifikir-web mecra infrascope threatscope pozitif-intelligence".split()
 GUIDES = "engineering design security deployment testing".split()
@@ -123,6 +125,9 @@ def validate():
     for rel in ("templates/AGENTS.md", "templates/GLOBAL.md", "standards/testing.md",
                 f"{SKILLS}/caf-feature/SKILL.md"):
         content = source(rel)
+        if rel != "standards/testing.md":
+            require(all(f"caf_{role}" in content for role in SPECIALISTS),
+                    f"Uzman ajan yönlendirmesi eksik · {rel}")
         if rel == "standards/testing.md":
             checks = content.partition("## Feature verification")[2].partition("\n## ")[0]
             require(re.findall(r"^(\d+)\. \S", checks, re.MULTILINE) == list("12345678"),
@@ -403,6 +408,9 @@ def personal_payload(version):
     files = {rel.replace(".caf/", ".codex/caf/", 1): data
              for rel, data in payload("generic").items() if rel != ".caf/profile.md"}
     # Historical inventories are also needed when restoring a previous snapshot.
+    if version in ("1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.5.1"):
+        for path in SPECIALIST_FILES:
+            del files[path]
     if version in ("1.1.0", "1.2.0"):
         for name in (["init", "update"] if version == "1.1.0" else ["update"]):
             for rel in ("SKILL.md", "agents/openai.yaml"):

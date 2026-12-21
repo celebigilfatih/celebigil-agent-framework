@@ -16,6 +16,8 @@ def check(condition, message):
 
 
 def check_delivery_prompt(prompt, standard):
+    check(all(role in prompt for role in ("caf_backend", "caf_frontend", "caf_database")),
+          "Uzman ajan yönlendirmesi eksik")
     check("Ground the reason in observed facts" in prompt and
           "exact uppercase status alone on the last line" in prompt, "Gerekçe veya son satır kuralı eksik")
     check(standard in prompt and all(status in prompt for status in (
@@ -57,14 +59,14 @@ with tempfile.TemporaryDirectory() as tmp:
 
     agents = list((project / ".codex/agents").glob("*.toml"))
     logs = parse()
-    check(len(agents) == 6 and not any(a.name in logs for a in agents)
+    check(len(agents) == 9 and not any(a.name in logs for a in agents)
           and "until the project is trusted" not in logs, "Ajan veya yapılandırma yükleme uyarısı")
     # Negative control proves the CLI actually scans each file in the valid run.
     for agent in agents:
         agent.write_text("invalid")
     diagnostics = parse()
     check(all(a.name in diagnostics for a in agents), "CLI tüm deneme hatalarını bildirmedi")
-    print("Örnek ayar ve altı ajan kabul edildi. Altı bozuk deneme kopyası da saptandı.")
+    print("Örnek ayar ve dokuz ajan kabul edildi. Dokuz bozuk deneme kopyası da saptandı.")
 
 
     # A different directory without project-scoped CAF files must see the user layer.
@@ -79,9 +81,9 @@ with tempfile.TemporaryDirectory() as tmp:
           "Kişisel beceri bulunamadı")
     agents = list((home / "agents").glob("*.toml"))
     logs = parse()
-    check(len(agents) == 6 and not any(a.name in logs for a in agents), "Kişisel ajan hatası")
+    check(len(agents) == 9 and not any(a.name in logs for a in agents), "Kişisel ajan hatası")
     for agent in agents:
         agent.write_text("invalid")
     diagnostics = parse()
     check(all(a.name in diagnostics for a in agents), "Kişisel ajan taraması doğrulanamadı")
-    print("Proje dışında kişisel talimat, dokuz beceri ve altı ajan doğrulandı.")
+    print("Proje dışında kişisel talimat, dokuz beceri ve dokuz ajan doğrulandı.")

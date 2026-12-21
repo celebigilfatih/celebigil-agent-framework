@@ -2,6 +2,19 @@
 
 [Senaryolar](scenarios.json) her beceri için bir başlangıç durumu, kullanıcı talebi ve en az üç gözlenebilir ölçüt verir. Bunlar elle yürütülecek deney tanımlarıdır. `validate.sh` senaryo kapsamını denetler.
 
+## Beceri çağırmadan ajan seçimi
+
+[Yönlendirme deneyi](run_routing.py) iki sentetik görevde dokuz ajanın tam listesini ve dokuz ayrı sorumlunun adını denetler. A, yanlış rol adları üretilen dil tercihi sorusudur. B, davet akışını farklı sırada ve a–i anahtarlarıyla sorar. Kullanıcı girdisinde beceri çağrısı ve beklenen ajan adları bulunmaz. Her soru üç yeni salt okunur oturumda çalışır. Model yanıtları görev sahibinin seçimini gösterir. Alt ajan başlatılmaz.
+
+Kayıtları çevrimdışı yeniden denetlemek için şu komutları kullanın.
+
+```sh
+python3.14 -I -B evals/run_routing.py --check evals/routing-project.json
+python3.14 -I -B evals/run_routing.py --check evals/routing-personal.json
+```
+
+Yeni canlı denemeler için `--run yeni-proje.json` ya da `--personal --run yeni-kisisel.json` kullanın. İlk kip her denemeye yeni bir geçici proje kurar. İkincisi kurulu kişisel talimat ve ajan dosyalarını kaynakla karşılaştırıp boş bir dizinde çalışır. Ağ kesintisinden sonra aynı kapsamda `--resume eksik.json --run yeni.json` yalnızca geçerli, sıralı ve aynı kaynaklara ait kayıtları taşır. Başarısız yönlendirme içeren kayıtla devam edilmez.
+
 ## Uzman ajanların birlikte çalışması
 
 [Rol deneyi](run_specialists.py) geçici bir proje kurar. Her yeni TOML dosyasından okuduğu `developer_instructions` metnini ayrı bir salt okunur Codex çağrısına iletir. Denemeler sırayla çalışır. [Yanıtlar](specialists.json) aynı dil tercihi sözleşmesinin üç parçasını içerir. Bu yöntem rol içeriğini sınar. Codex'in kendi alt ajan çağrıları [ayrı kayıttadır](agent-handoffs.json).

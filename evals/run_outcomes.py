@@ -139,7 +139,12 @@ def run_one(prompt, personal):
         answers = [i["text"] for i in items if i["type"] == "agent_message"]
         if (proc.returncode or len(answers) != 1 or events[-1]["type"] != "turn.completed"
                 or any(i["type"] not in ("agent_message", "reasoning") for i in items)):
-            raise RuntimeError("Model yanıtı alınamadı. Bu deneme geçerli bir sonuç değildir.")
+            # Keep session text and credentials out of diagnostics.
+            details = proc.stderr + "\n".join(json.dumps(e) for e in events if e["type"] in ("error", "turn.failed"))
+            hints = [s for s in ("429", "rate limit", "quota", "unsupported", "timeout", "403", "401")
+                     if s in details.lower()]
+            raise RuntimeError(f"Geçerli model yanıtı alınamadı · çıkış {proc.returncode} · "
+                               f"olaylar {[e['type'] for e in events]} · öğeler {[i['type'] for i in items]} · {hints}")
         return {"reply": answers[-1], "seconds": round(time.monotonic() - start, 2),
                 "usage": events[-1].get("usage"),
                 "items": [i["type"] for i in items]}

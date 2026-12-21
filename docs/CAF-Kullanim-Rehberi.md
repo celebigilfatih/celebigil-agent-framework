@@ -1,6 +1,6 @@
 # CAF kullanım rehberi
 
-**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber dokuz ajanlı CAF 1.6.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
+**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber dokuz ajanlı CAF 1.6.1 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
 
 ### Yeni projeyi başlatmak
 

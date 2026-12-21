@@ -1,6 +1,6 @@
 # Celebigil Agent Framework
 
-**CAF 1.6.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
+**CAF 1.6.1** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
 
 > $caf-ui-polish Medya kartlarındaki başlıkları hizala. PIDS bileşenlerini ve filtre davranışını koru. 375 ve 1440 piksel genişlikte uzun başlıklarla kontrol et.
 
@@ -65,6 +65,8 @@ Ekip için tam proje kurulumu yapacaksanız önce aşağıdaki `install.sh` adı
 ## Bu klasörde başlama
 
 Ajanlar [`.codex/agents/`](.codex/agents/) ve beceriler [`.agents/skills/`](.agents/skills/) altında doğrudan bulunur. Bu klasöre tekrar kurulum yapmayın. Kök [AGENTS.md](AGENTS.md) CAF'in bakımını, [kurulum şablonu](templates/AGENTS.md) hedef projenin çalışma kurallarını tanımlar.
+
+Varsayılan proje ve kişisel talimatlarda dokuz ajanın görevleri ve tam adları bulunur. `$caf-feature` yazmadan da mimari inceleme için `caf_architect`, atanmış ortak kodu birleştirmek için `caf_engineering`, dağıtım ve geri dönüş incelemesi için `caf_devops` seçilir. Rol seçimi tek başına görev devri izni vermez. [Yönlendirme deneyleri](evals/README.md) iki kurulum kapsamını ayrı ayrı sınar.
 
 Mevcut oturumda yeni tanımlar görünmüyorsa projeyi yeni bir Codex oturumunda açın. CLI'da `/skills` veya `$` ile becerileri inceleyin. Yerel yapılandırma ve güven ayrıntıları için [Codex uyumluluk notlarına](docs/codex.md) bakın.
 
@@ -144,7 +146,7 @@ Yeni CAF sürümünü aldıktan sonra `./scripts/sync.sh "$hedef"` ile planı in
 
 ## Uzman ajanlar
 
-CAF 1.6.0 dokuz ajan içerir. Yeni roller için güncel kaynakla kurulan güvenilir bir projede yeni Codex oturumu açın.
+CAF 1.6.1 dokuz ajan içerir. Yeni roller için güncel kaynakla kurulan güvenilir bir projede yeni Codex oturumu açın.
 
 | Ajan | Sorumluluk |
 | --- | --- |

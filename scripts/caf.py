@@ -122,12 +122,13 @@ def validate():
     names = {"caf-" + w for w in WORKFLOWS}
     for name in sorted(names):
         validate_skill(name)
-    for rel in ("templates/AGENTS.md", "templates/GLOBAL.md", "standards/testing.md",
-                f"{SKILLS}/caf-feature/SKILL.md"):
+    feature = f"{SKILLS}/caf-feature/SKILL.md"
+    expected = {f"caf_{role}" for role in ROLES}
+    for rel in ("AGENTS.md", "templates/AGENTS.md", "templates/GLOBAL.md", "standards/engineering.md", feature):
+        actual = set(re.findall(r"\bcaf_\w+\b", source(rel)))
+        require(actual == expected, f"Ajan yönlendirmesi uyuşmuyor · {rel} · {sorted(actual ^ expected)}")
+    for rel in ("templates/AGENTS.md", "templates/GLOBAL.md", "standards/testing.md", feature):
         content = source(rel)
-        if rel != "standards/testing.md":
-            require(all(f"caf_{role}" in content for role in SPECIALISTS),
-                    f"Uzman ajan yönlendirmesi eksik · {rel}")
         if rel == "standards/testing.md":
             checks = content.partition("## Feature verification")[2].partition("\n## ")[0]
             require(re.findall(r"^(\d+)\. \S", checks, re.MULTILINE) == list("12345678"),

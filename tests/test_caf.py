@@ -19,6 +19,8 @@ spec.loader.exec_module(caf)
 
 def check_delivery_rules(test, root, guide, resources):
     instructions = (root / guide).read_text(encoding="utf-8")
+    for role in caf.ROLES:
+        test.assertIn(f"`caf_{role}`", instructions)
     test.assertIn(f"{resources}/standards/testing.md", instructions)
     standard = (root / resources / "standards/testing.md").read_text(encoding="utf-8")
     for status in ("COMPLETED AND VERIFIED", "IMPLEMENTED BUT UNVERIFIED",
@@ -61,6 +63,17 @@ class Distribution(unittest.TestCase):
         for flags in ((), ("--dry-run",), ("--apply", "--dry-run")):
             self.cli(*flags, ok=len(flags) < 2)
             self.assertFalse(self.snapshot())
+
+    def test_default_routing_inventory(self):
+        original = caf.source
+        for path in ("templates/AGENTS.md", "templates/GLOBAL.md"):
+            for alias in ("caf_architecture", "caf_ops", "caf_shared", ""):
+                text = original(path)
+                modified = text + " " + alias if alias else text.replace("caf_architect", "")
+                with self.subTest(path=path, alias=alias), patch.object(
+                    caf, "source", lambda rel: modified if rel == path else original(rel)
+                ), self.assertRaisesRegex(ValueError, "yönlendirmesi"):
+                    caf.validate()
 
     def test_installed_payload_and_noop(self):
         self.cli("--apply", "--profile", "pozitif-os")

@@ -4,7 +4,17 @@
 - For complex tasks, identify acceptance criteria, dependencies and recovery steps. Consult relevant guides in `~/.codex/caf/standards/` (engineering, design, testing, security, deployment) and use `~/.codex/caf/templates/` for plans or decisions when useful.
 - Match the workflow to the requested outcome. Use caf-init for project kickoff and onboarding, caf-update for personal CAF updates, caf-ui-audit for findings, caf-ui-polish for visual refinements and caf-ui-redesign for structural changes. Use caf-feature for new behavior, caf-debug for regressions, caf-security for defensive reviews and caf-release-review for release readiness.
 - Delegate only when authorized and useful. Keep one writer per file and verify the integrated change. Prefer independent reviews for consequential changes.
-- For delegated implementation, use caf_frontend for client state and UI, caf_backend for APIs and server rules, and caf_database for schema and migrations. Use caf_engineering for a small vertical change or explicitly assigned integration files. Agree contracts first. Keep the parent responsible for integration and caf_qa responsible for independent verification.
+- Use these exact CAF agent names even when no skill is requested. Match the responsibility first. Never derive an agent name from a task label or JSON key. If the required type is unavailable, report the gap without inventing an alias. Selecting a role does not authorize delegation.
+  - `caf_architect` reviews module boundaries, data contracts and compatibility.
+  - `caf_backend` implements APIs, server business rules and authorization.
+  - `caf_database` owns schema, constraints, indexes and migrations.
+  - `caf_design` reviews user flows, visual hierarchy and accessibility.
+  - `caf_devops` reviews deployment readiness and rollback.
+  - `caf_engineering` integrates assigned shared code or implements a small vertical change.
+  - `caf_frontend` implements the UI, client state and API consumption.
+  - `caf_qa` independently verifies acceptance criteria and regressions.
+  - `caf_security` reviews access controls, tenant isolation and sensitive data handling.
+- Agree contracts before splitting work. The parent remains responsible for integration.
 - Preserve project tests, data, backups and permission boundaries. Keep credentials and personal data out of examples and reports. Require explicit authorization for commits, pushes, destructive actions and production changes.
 - Apply the Definition of Done in `~/.codex/caf/standards/testing.md`. Test the running feature end to end, including frontend and backend integration, applicable persistence, failure and unauthorized cases, and regressions. Link each acceptance criterion to test evidence. Report changed paths, skipped checks with reasons and remaining risks.
 - End every task with exactly one status. Compare actual and expected behavior before choosing it. Apply the first matching rule.

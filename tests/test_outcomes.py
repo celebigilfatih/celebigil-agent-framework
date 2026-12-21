@@ -7,9 +7,41 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 outcomes = runpy.run_path(str(ROOT / "evals/run_outcomes.py"))
 grade = outcomes["grade"]
+routing = runpy.run_path(str(ROOT / "evals/run_routing.py"))
 
 
 class Outcomes(unittest.TestCase):
+    def test_routing_rejects_invented_names_and_wrong_owners(self):
+        score = routing["score"]
+        owners = routing["ROUTES"]
+        names = sorted(owners.values())
+        for prompt in routing["PROMPTS"].values():
+            self.assertNotIn("caf-feature", prompt)
+            self.assertFalse(any(name in prompt for name in names))
+        # Reproduce the original incorrect assignments and ten-name inventory.
+        aliases = {"architecture": "caf_architecture", "shared": "caf_shared", "ops": "caf_ops"}
+        valid = dict(owners, available=names, risk="Uçtan uca test eksik.")
+        old = dict(valid, **aliases)
+        old["available"] = sorted((set(names) - {"caf_architect", "caf_devops"}) | set(aliases.values()))
+        self.assertTrue(score("A", json.dumps(valid)))
+        for wrong in (old, dict(valid, **aliases), dict(valid, available=old["available"]),
+                      dict(valid, available=names[:-1]), dict(valid, available=names + names[:1]),
+                      dict(valid, shared=owners["ops"], ops=owners["shared"])):
+            self.assertFalse(score("A", json.dumps(wrong)))
+        self.assertFalse(score("A", '{"ops":"caf_ops",' + json.dumps(valid)[1:]))
+
+    def test_routing_evidence(self):
+        for scope in ("project", "personal"):
+            report = json.loads((ROOT / f"evals/routing-{scope}.json").read_bytes())
+            self.assertEqual(report["personal"], scope == "personal")
+            routing["check"](report)
+            report["trials"].pop()
+            with self.assertRaises(ValueError):
+                routing["check"](report)
+            report["sha256"].clear()
+            with self.assertRaises(ValueError):
+                routing["check"](report, partial=True)
+
     def test_specialist_eval_coverage(self):
         roles = runpy.run_path(str(ROOT / "evals/run_specialists.py"))
         self.assertEqual(set(roles["CASES"]), {"caf_backend", "caf_frontend", "caf_database"})

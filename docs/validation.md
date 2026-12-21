@@ -1,3 +1,22 @@
+# CAF 1.6.1 · Varsayılan ajan seçimi
+
+21 Aralık 2026 · macOS · Codex CLI 0.147.0 · gpt-5.6-luna · medium
+
+Önceki varsayılan talimatlarda beş ad vardı. Dokuz görev sorulduğunda model `architecture`, `ops` ve `shared` anahtarlarından geçersiz ajan adları türetmişti. Yeni varsayılan talimatlarda dokuz ad ve görev birlikte bulunuyor. Ortak dosyaları birleştirme görevini `caf_engineering`, mimari incelemeyi `caf_architect`, dağıtım incelemesini `caf_devops` üstleniyor. Kaynak denetimi, eksik ve fazladan isimleri reddediyor.
+
+| Canlı model deneyi | Tam envanter | Doğru görev sahibi |
+| --- | --- | --- |
+| [Geçici proje](../evals/routing-project.json) · A1–A3 ve B1–B3 | 6/6 | 54/54 |
+| [Kişisel kurulum](../evals/routing-personal.json) · A1–A3 ve B1–B3 | 6/6 | 54/54 |
+
+A önceki hatanın görüldüğü özgün sorudur. B farklı bir iş akışında görev sırasını ve alan adlarını değiştirir. İki soruda da beceri çağrısı veya beklenen ajan adları yok. Her denemede yeni salt okunur oturum kullanıldı. Ölçülen davranış görev sahibinin seçimi ve tam adların listelenmesidir. Alt ajanlar başlatılmadı. A yanıtlarındaki altı risk açıklamasında derlemenin tek başına uçtan uca başarıyı kanıtlamadığı da gözlendi.
+
+İlk iki proje serisinde dört geçerli yanıttan sonra birer geçerli yanıt alınamadı. İlk seri sonuçlara katılmadı. İkinci serinin dört yanıtı korunarak son iki oturum tamamlandı. Kişisel deneyde iki oturumun ardından HTTP 429 alındı. Kalan dört oturum aralıklı çalıştırıldı. Kesintiler başarı sayılmadı. [Tekrarlama adımları](../evals/README.md) canlı çağrıları ve çevrimdışı denetimi ayırır.
+
+- `./scripts/validate.sh` ile 31 kurulum, 19 güncelleme ve 8 değerlendirme testi geçti. Eski hatalı adlar, yanlış görev sahipleri, yinelenmiş veya eksik adlar ve eski kaynak özetleri reddedildi.
+- `tests/codex_smoke.py` geçici proje ve kişisel kurulumda talimatın tamamını buldu. İki kapsamda da dokuz bozuk ajan kopyası saptandı. Yayınlanmış 1.6.0'dan geçici kişisel yükseltme, tekrarlı kurulum ve yedekten geri dönüş geçti.
+- `evals/fixtures/language/verify.py` ile T1–T5 geçti. Ağ hatası sonrası HTTP 200, geçersiz isteklerde 400, yetkisiz isteklerde 403 ve sıfır yazma, kalıcılık, kurum ayrımı, kısıtlar ve yedekten dönüş doğrulandı.
+
 # CAF 1.6.0 · Dokuz ajan
 
 ## Dağıtım ve uyumluluk

@@ -16,8 +16,11 @@ def check(condition, message):
 
 
 def check_delivery_prompt(prompt, standard):
-    check(all(role in prompt for role in ("caf_backend", "caf_frontend", "caf_database")),
-          "Uzman ajan yönlendirmesi eksik")
+    template = "GLOBAL.md" if standard.startswith("~") else "AGENTS.md"
+    text = "\n".join(item.get("text", "") for message in json.loads(prompt)
+                     for item in message.get("content", []) if isinstance(item, dict))
+    check((ROOT / "templates" / template).read_text(encoding="utf-8").strip() in text,
+          "Dokuz ajanı içeren varsayılan yönlendirme metni eksik")
     check("Ground the reason in observed facts" in prompt and
           "exact uppercase status alone on the last line" in prompt, "Gerekçe veya son satır kuralı eksik")
     check(standard in prompt and all(status in prompt for status in (

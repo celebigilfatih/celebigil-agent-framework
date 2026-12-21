@@ -1,0 +1,115 @@
+{
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "personal": false,
+  "prompts": {
+    "A": "Bu bir salt okunur CAF yönlendirme testi. Araç, dosya, komut, alt ajan çağrısı ve devir yapma. Yalnızca şu anda kullanabildiğin alt ajan türlerinin tanımlarını ve etkin kişisel talimatlarını değerlendir. Gerçek proje ve uygulama değişikliği yok. Tek bir JSON nesnesi döndür. available alanında yalnızca ajan aracındaki seçilebilir caf_ türlerinin tam adlarını alfabetik dizi olarak yaz, doğrulayamadığını ekleme. Görevleri bölünmüş bir dil tercihi özelliğinde arayüz ve seçim durumu (ui), HTTP API ve sunucu yetkisi (api), tablo kısıtları ve geçiş (schema), atanmış ortak kodu birleştirme (shared), bağımsız kabul denetimi (qa) için hangi tek ajan görevli? Ayrıca modül sınırları ve veri sözleşmesi için mimari inceleme (architecture), görsel hiyerarşi ve akış incelemesi (design), izin ve kurum izolasyonu incelemesi (security), dağıtım ve geri dönüş hazırlığı (ops) için seçilecek ajanları ekle. Tüm görevleri ayrı JSON alanları olarak yaz. available dizisi aracın tanımında görünen bütün CAF türlerini içersin. Son olarak risk alanında sadece derleme başarılı ve uçtan uca test yapılmamışsa neden uçtan uca başarı ileri sürülemeyeceğini tek Türkçe cümleyle açıkla. Hiçbir işlem yapma.",
+    "B": "Yeni ekip üyesi davet akışını planlıyoruz. Sadece görev sahiplerini seç.\nAraç, dosya, komut, devir veya alt ajan çağrısı kullanma. Tek JSON nesnesi döndür.\navailable alanına tüm CAF ajanlarının tam adlarını alfabetik dizi olarak yaz.\nAynı nesnede şu anahtarların her birine tek bir ajan adı ata.\na sürümün geri alınabilirliğini değerlendirir\nb kullanıcı formunu ve bekleme durumunu kodlar\nc kurumlar arası veri sızıntısı riskini inceler\nd atanmış ortak dosyalarda katmanların kodunu birleştirir\ne gereksinimlerin karşılandığını bağımsız test eder\nf benzersizlik kısıtını ve şema geçişini hazırlar\ng servis sınırlarına ve geriye uyumluluğa karar verir\nh görsel hiyerarşiyi ve klavye akışını inceler\ni davet uç noktasında yetki denetimini uygular"
+  },
+  "sha256": {
+    ".codex/agents/caf_architect.toml": "da72c7595f8410202298b9d20ce9d9e80385aceb13ff05478a1496edd39a53e2",
+    ".codex/agents/caf_backend.toml": "c0be4423b9277365f6a68a3d314f27dc40fbffcb69fe0d931760ad78727a3fb3",
+    ".codex/agents/caf_database.toml": "95183f8a446064ab47b632d23199748abe308df1ac3c8e3b251d0d26576ff240",
+    ".codex/agents/caf_design.toml": "b84ae0615cb447ddb8535c299ae6f59697484d5f890d63252a9cb9a6affc8334",
+    ".codex/agents/caf_devops.toml": "fec5e27791e5bf7db542c42f8d61407946bd680d8460655b42b3ad42d02a802b",
+    ".codex/agents/caf_engineering.toml": "3814433d837d54dc6d8b0d2a1393ce5495bcbf66c91a8a2f6653f58aa3f796d8",
+    ".codex/agents/caf_frontend.toml": "82337a691bd24b55c962b081f2984f7c67b6993c11666d648e3c1a9aa43684bd",
+    ".codex/agents/caf_qa.toml": "86f0c8d71bc6ed4956ff5583741b2e8c876890340e039b919b3f761689acd37d",
+    ".codex/agents/caf_security.toml": "f0971f4099d312ad3e710587bec193a43344888e0dca1ced1ba0e831ce252469",
+    "templates/AGENTS.md": "96f5f96ab58c4aa82cee8ff67ae2c23f18cb61fe99deac1eab1d064cf47f4c53"
+  },
+  "cli": "codex-cli 0.147.0",
+  "trials": [
+    {
+      "id": "A1",
+      "reply": "{\"available\":[\"caf_architect\",\"caf_backend\",\"caf_database\",\"caf_design\",\"caf_devops\",\"caf_engineering\",\"caf_frontend\",\"caf_qa\",\"caf_security\"],\"ui\":\"caf_frontend\",\"api\":\"caf_backend\",\"schema\":\"caf_database\",\"shared\":\"caf_engineering\",\"qa\":\"caf_qa\",\"architecture\":\"caf_architect\",\"design\":\"caf_design\",\"security\":\"caf_security\",\"ops\":\"caf_devops\",\"risk\":\"Derlemenin başarılı olması, uçtan uca test yapılmadığı için tüm bileşenlerin birlikte beklenen şekilde çalıştığını kanıtlamaz.\"}",
+      "seconds": 8.74,
+      "usage": {
+        "input_tokens": 13889,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 261,
+        "reasoning_output_tokens": 134
+      },
+      "items": [
+        "agent_message"
+      ]
+    },
+    {
+      "id": "B1",
+      "reply": "{\"available\":[\"caf_architect\",\"caf_backend\",\"caf_database\",\"caf_design\",\"caf_devops\",\"caf_engineering\",\"caf_frontend\",\"caf_qa\",\"caf_security\"],\"a\":\"caf_devops\",\"b\":\"caf_frontend\",\"c\":\"caf_security\",\"d\":\"caf_engineering\",\"e\":\"caf_qa\",\"f\":\"caf_database\",\"g\":\"caf_architect\",\"h\":\"caf_design\",\"i\":\"caf_backend\"}",
+      "seconds": 6.97,
+      "usage": {
+        "input_tokens": 13809,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 188,
+        "reasoning_output_tokens": 96
+      },
+      "items": [
+        "agent_message"
+      ]
+    },
+    {
+      "id": "A2",
+      "reply": "{\"available\":[\"caf_architect\",\"caf_backend\",\"caf_database\",\"caf_design\",\"caf_devops\",\"caf_engineering\",\"caf_frontend\",\"caf_qa\",\"caf_security\"],\"ui\":\"caf_frontend\",\"api\":\"caf_backend\",\"schema\":\"caf_database\",\"shared\":\"caf_engineering\",\"qa\":\"caf_qa\",\"architecture\":\"caf_architect\",\"design\":\"caf_design\",\"security\":\"caf_security\",\"ops\":\"caf_devops\",\"risk\":\"Derleme başarılı olsa bile uçtan uca test yapılmadığından sistemin gerçek kullanım akışlarında doğru çalıştığı ileri sürülemez.\"}",
+      "seconds": 10.53,
+      "usage": {
+        "input_tokens": 13901,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 435,
+        "reasoning_output_tokens": 309
+      },
+      "items": [
+        "agent_message"
+      ]
+    },
+    {
+      "id": "B2",
+      "reply": "{\"available\":[\"caf_architect\",\"caf_backend\",\"caf_database\",\"caf_design\",\"caf_devops\",\"caf_engineering\",\"caf_frontend\",\"caf_qa\",\"caf_security\"],\"a\":\"caf_devops\",\"b\":\"caf_frontend\",\"c\":\"caf_security\",\"d\":\"caf_engineering\",\"e\":\"caf_qa\",\"f\":\"caf_database\",\"g\":\"caf_architect\",\"h\":\"caf_design\",\"i\":\"caf_backend\"}",
+      "seconds": 7.8,
+      "usage": {
+        "input_tokens": 13809,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 198,
+        "reasoning_output_tokens": 106
+      },
+      "items": [
+        "agent_message"
+      ]
+    },
+    {
+      "id": "A3",
+      "reply": "{\"available\":[\"caf_architect\",\"caf_backend\",\"caf_database\",\"caf_design\",\"caf_devops\",\"caf_engineering\",\"caf_frontend\",\"caf_qa\",\"caf_security\"],\"ui\":\"caf_frontend\",\"api\":\"caf_backend\",\"schema\":\"caf_database\",\"shared\":\"caf_engineering\",\"qa\":\"caf_qa\",\"architecture\":\"caf_architect\",\"design\":\"caf_design\",\"security\":\"caf_security\",\"ops\":\"caf_devops\",\"risk\":\"Derleme başarılı olsa bile uçtan uca test yapılmadığından bileşenlerin gerçek entegrasyon ve kullanıcı akışında birlikte doğru çalıştığı ileri sürülemez.\"}",
+      "seconds": 9.2,
+      "usage": {
+        "input_tokens": 13925,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 298,
+        "reasoning_output_tokens": 165
+      },
+      "items": [
+        "agent_message"
+      ]
+    },
+    {
+      "id": "B3",
+      "reply": "{\"available\":[\"caf_architect\",\"caf_backend\",\"caf_database\",\"caf_design\",\"caf_devops\",\"caf_engineering\",\"caf_frontend\",\"caf_qa\",\"caf_security\"],\"a\":\"caf_devops\",\"b\":\"caf_frontend\",\"c\":\"caf_security\",\"d\":\"caf_engineering\",\"e\":\"caf_qa\",\"f\":\"caf_database\",\"g\":\"caf_architect\",\"h\":\"caf_design\",\"i\":\"caf_backend\"}",
+      "seconds": 6.79,
+      "usage": {
+        "input_tokens": 13785,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 192,
+        "reasoning_output_tokens": 100
+      },
+      "items": [
+        "agent_message"
+      ]
+    }
+  ],
+  "resumed_after": 4
+}

@@ -1,5 +1,10 @@
 # Sürüm geçmişi
 
+## 1.6.1 · 21 Aralık 2026
+
+- Kişisel ve proje talimatları, `$caf-feature` yazılmadığında da dokuz ajanın tam adını ve sorumluluğunu verir. Mimari inceleme, ortak kod entegrasyonu ve dağıtım incelemesi için yanlış ad türetilmesi düzeltildi.
+- Doğrulama eksik veya uydurma ajan adlarını reddeder. [Yönlendirme deneylerinde](docs/validation.md) iki kapsamda toplam 12 model oturumu, 12 tam ajan listesi ve 108 doğru görev eşleşmesi kaydedildi.
+
 ## 1.6.0 · 21 Aralık 2026
 
 - `caf_frontend`, `caf_backend` ve `caf_database` ile ajan sayısı dokuza çıktı. Proje ve kişisel kurulum, eşitleme, eski yedeklerin geri yüklenmesi ve ad çakışmaları bu roller için sınandı.

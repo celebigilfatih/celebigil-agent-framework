@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="CAF 1.6.0 için Türkçe Codex kullanım rehberi. Dokuz beceri, dokuz uzman ajan ve kopyalanabilir görev örnekleri.">
+<meta name="description" content="CAF 1.6.1 için Türkçe Codex kullanım rehberi. Dokuz beceri, dokuz uzman ajan ve kopyalanabilir görev örnekleri.">
 <title>CAF kullanım rehberi | Celebigil Agent Framework</title>
 <style>
 :root{color-scheme:light;--bg:#fff;--side:#f7f9f9;--fg:#142631;--p:#425462;--sub:#596d77;--edge:#dfe6e7;--teal:#007266;--mint:#dcf4ee;--panel:#102631;--panelink:#edf7f7;--head:68px;--rail:254px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -156,9 +156,9 @@ figure,tr,.table,.topic{break-inside:avoid}h2,h3,.cmd{break-after:avoid}
 </aside>
 <main>
 <div class="hero"><div>
-<div class="eyebrow">Celebigil Agent Framework <span class="ver">v1.6.0</span></div>
+<div class="eyebrow">Celebigil Agent Framework <span class="ver">v1.6.1</span></div>
 <h1>CAF kullanım rehberi</h1>
-<p><strong>Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.</strong> Bu rehber dokuz ajanlı CAF 1.6.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.</p>
+<p><strong>Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.</strong> Bu rehber dokuz ajanlı CAF 1.6.1 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.</p>
 </div>
 <svg class="illustration" viewBox="0 0 280 226" aria-hidden="true">
 <defs>
@@ -278,7 +278,7 @@ figure,tr,.table,.topic{break-inside:avoid}h2,h3,.cmd{break-after:avoid}
 <p>Geri almadan önce zamanlayıcıyı kapat. Geri dönüşü önce <code>./scripts/global.sh --restore --dry-run</code> ile incele. Son kurulumu geri almaya karar verirsen <code>./scripts/global.sh --restore --apply</code> kullan. Yedekler <code>~/.codex/caf-backups/</code> altında kalır. Bu işlem <code>config.toml</code> dosyasını değiştirmez.</p>
 <p><strong>Yetkiyi açıkça belirt.</strong> Commit, push ve canlıya yayın için hangi işlemlere izin verdiğini yaz. Bir yayın incelemesi dağıtım izni vermez. <a target="_blank" rel="noopener noreferrer" href="https://github.com/celebigilfatih/celebigil-agent-framework#readme">CAF kurulum notları</a> daha ayrıntılı bilgi içerir.</p>
 </section>
-<footer><span>Celebigil Agent Framework 1.6.0</span><a href="#ust">Başa dön <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
+<footer><span>Celebigil Agent Framework 1.6.1</span><a href="#ust">Başa dön <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
 </main></div>
 <dialog aria-label="Rehberde ara"><div class="searchline"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></svg><input id="query" type="search" autocomplete="off" placeholder="Beceri, ajan veya konu ara…" aria-label="Arama metni"><button class="tool" id="close" aria-label="Aramayı kapat"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="results"></div></dialog>
 <div id="status" role="status"></div>
@@ -342,7 +342,7 @@ const synonyms={
  'caf-debug':'hata ayıklama sorun giderme',
  'caf-security':'güvenlik incelemesi veri koruma',
  'caf-release-review':'yayın sürüm dağıtım',
- 'basla':'hızlı başlangıç CAF 1.6.0',
+ 'basla':'hızlı başlangıç CAF 1.6.1',
  'guncelleme':'yedekleme yetki güncelleme geri alma'
 };
 const catalog=sections.map(s=>({id:s.id,title:s.querySelector('h2,h3').textContent,cmd:s.querySelector('.cmd')?.textContent||'',body:norm((synonyms[s.id]||'')+' '+s.textContent+' '+s.id+' '+(links.find(a=>a.hash==='#'+s.id)?.textContent||''))}));

@@ -1,7 +1,7 @@
 """Project and personal CAF distribution. Python 3.11+, standard library."""
 import argparse
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import hashlib
 import json
 import os
@@ -92,7 +92,7 @@ def quoted(line, key):
     return value
 
 
-def validate_skill(name):
+def validate_skill(name, label, roles):
     base = f"{SKILLS}/{name}"
     lines = source(f"{base}/SKILL.md").splitlines()
     require(len(lines) >= 5 and lines[0] == lines[3] == "---"
@@ -100,11 +100,23 @@ def validate_skill(name):
             f"Beceri başlığı veya içeriği geçersiz {name}")
     desc = quoted(lines[2], "description")
     require(len(desc) <= 1024 and not re.search("[<>]", desc), f"Geçersiz açıklama {name}")
+    section = "\n".join(lines).partition("## Automatic delegation\n")[2].partition("## Workflow")[0]
+    require(f"invokes ${name} for a concrete task" in section and "parent must spawn" in section
+            and "user opt-outs" in section and "Subagents must not delegate further." in section
+            and "one writer per file" in section and "Wait for results" in section,
+            f"Otomatik görevlendirme kuralları eksik · {name}")
+    actual = set(re.findall(r"\bcaf_\w+\b", section))
+    require(isinstance(roles, list) and roles and len(roles) == len(actual)
+            and actual == set(roles) <= {f"caf_{role}" for role in ROLES},
+            f"Beceri ajanları uyuşmuyor · {name}")
     ui = source(f"{base}/agents/openai.yaml").splitlines()
     require(len(ui) == 4 and ui[0] == "interface:", f"Arayüz bilgisi geçersiz {name}")
-    quoted(ui[1], "  display_name")
+    display = quoted(ui[1], "  display_name")
+    require(isinstance(label, str) and label.strip() and display == f"${name} · {label}",
+            f"Beceri menü adı geçersiz {name}")
     short = quoted(ui[2], "  short_description")
     prompt = quoted(ui[3], "  default_prompt")
+    require("Gerekli CAF alt ajanlarını çalıştır." in prompt, f"Menü görevlendirmesi eksik · {name}")
     require(25 <= len(short) <= 64 and prompt.startswith("$" + name + " "),
             f"Beceri çağrısı veya kısa açıklama geçersiz {name}")
 
@@ -120,8 +132,12 @@ def validate():
                 and all(isinstance(v, str) and v.strip() for v in agent.values()),
                 f"Ajan tanımı geçersiz {name}")
     names = {"caf-" + w for w in WORKFLOWS}
+    labels = json.loads(source("evals/skill-menu.json"))
+    require(isinstance(labels, dict) and set(labels) == names, "Beceri menüsü envanteri uyuşmuyor")
+    agents = json.loads(source("evals/skill-agents.json"))
+    require(isinstance(agents, dict) and set(agents) == names, "Beceri ajan envanteri uyuşmuyor")
     for name in sorted(names):
-        validate_skill(name)
+        validate_skill(name, labels[name], agents[name])
     feature = f"{SKILLS}/caf-feature/SKILL.md"
     expected = {f"caf_{role}" for role in ROLES}
     for rel in ("AGENTS.md", "templates/AGENTS.md", "templates/GLOBAL.md", "standards/engineering.md", feature):
@@ -160,6 +176,13 @@ def validate():
             require(isinstance(outcomes, dict) and set(outcomes) == TASK_STATUSES
                     and all(isinstance(v, str) and v.strip() for v in outcomes.values()),
                     "caf-feature görev durumları eksik veya geçersiz")
+    for name in ("GUIDE.md", *MEMORY_FILES, *MEMORY_ALIASES):
+        source("templates/memory/" + Path(name).name)
+    for rel in ("templates/AGENTS.md", "templates/GLOBAL.md", "templates/memory/GUIDE.md",
+                f"{SKILLS}/caf-init/SKILL.md", "standards/engineering.md"):
+        content = source(rel)
+        require(all(key in content for key in ("PROJECT_BOOT.md", ".caf/current-state.md",
+                ".caf/session-handoff.md", "reported", "verified")), f"Proje hafızası eksik · {rel}")
     return version
 
 
@@ -185,10 +208,19 @@ def preflight(root, files):
         require(not any("caf_" + r in agents for r in ROLES), "Yinelenen [agents] tanımı")
         require(cfg.get("skills", {}).get("include_instructions") is not False,
                 "Projede beceri talimatları kapalı.")
-        for item in cfg.get("skills", {}).get("config", []):
-            if item.get("enabled") is False:
-                require(not any(f"caf-{w}" in Path(item.get("path", "")).parts for w in WORKFLOWS),
-                        "Projede bir CAF becerisi kapalı.")
+        # Absolute selectors affect one copy. A name selector affects every copy.
+        for rel in files:
+            if not rel.endswith("/SKILL.md"):
+                continue
+            name = Path(rel).parent.name
+            enabled = True
+            for item in cfg.get("skills", {}).get("config", []):
+                path = Path(item.get("path", ""))
+                matches = (Path(os.path.normpath(path)) == root / rel
+                           if path.is_absolute() else name in path.parts)
+                if matches or item.get("name") == name:
+                    enabled = item.get("enabled", True)
+            require(enabled is not False, f"Kurulum hedefinde CAF becerisi kapalı · {name}")
     for path in checked(root, AGENTS).glob("*.toml"):
         rel = path.relative_to(root).as_posix()
         if rel not in files:
@@ -296,11 +328,150 @@ def apply(root, changes, *, personal=False, verify=None):
         raise
 
 
-def distribute(args, version):
-    root = args.target.expanduser().resolve(strict=True)
+# These records belong to the project. They never enter either installer manifest.
+MEMORY_FILES = ("PROJECT_BOOT.md", ".caf/current-state.md", ".caf/session-handoff.md",
+                ".caf/decisions.md", ".caf/known-issues.md")
+MEMORY_ALIASES = {
+    "CONSTITUTION.md": ("docs/CONSTITUTION.md", "CONSTITUTION.md", "docs/00-product/CONSTITUTION.md"),
+    "ROADMAP.md": ("docs/ROADMAP.md", "ROADMAP.md", "docs/00-product/ROADMAP.md"),
+    "CHANGELOG.md": ("CHANGELOG.md", "docs/CHANGELOG.md"),
+}
+REVISION = r"^<!-- CAF:revision (unversioned|[0-9a-f]{40}|[0-9a-f]{64}) -->$"
+
+
+def check_revision(root, revision, documents):
+    require(not linked(root / ".git"), "Git dizini bağlantı olamaz")
+    if not (root / ".git").exists():
+        require(revision == "unversioned", "Git kökü bulunamadı, kayıt sürümünü inceleyin")
+        return
+    if revision == "unversioned":
+        result = subprocess.run(["git", "--no-optional-locks", "rev-parse", "--verify", "HEAD"],
+                                cwd=root, capture_output=True, timeout=15,
+                                env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+        require(result.returncode != 0 and (root / ".git/HEAD").is_file()
+                and (root / ".git/HEAD").read_bytes().startswith(b"ref: refs/heads/"),
+                "Git projesinde tam revizyon gerekli")
+        print("Henüz bir Git revizyonu doğrulanamadı.")
+        return
+    # Only a full hex ID may come from a project file. Never run a diff driver or fetch objects.
+    def git(*args):
+        return subprocess.run(["git", "--no-optional-locks", "-c", "core.fsmonitor=false",
+                               "-c", "core.hooksPath=" + os.devnull, *args], cwd=root,
+                              env={**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+                                   "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"},
+                              capture_output=True, timeout=15).returncode
+
+    require(git("merge-base", "--is-ancestor", revision, "HEAD") == 0,
+            "Kayıt revizyonu geçerli dalda doğrulanamadı")
+    exclusions = [":(exclude)" + rel for rel in (*documents, "AGENTS.md", "AGENTS.override.md", "PLANS.md")]
+    require(git("diff", "--no-ext-diff", "--no-textconv", "--quiet", revision, "HEAD",
+                "--", ".", *exclusions) == 0,
+            "Kayıt revizyonundan sonra proje değişti. Durumu ve devri yeniden inceleyin.")
+
+
+def check_memory(root, records):
+    for rel, data in records.items():
+        require(data and data.strip(), f"Eksik veya boş belge {rel}")
+    state, handoff = (records[rel].decode("utf-8-sig").replace("\r\n", "\n")
+                      for rel in MEMORY_FILES[1:3])
+    versions = []
+    for rel, text in zip(MEMORY_FILES[1:3], (state, handoff)):
+        markers = re.findall(REVISION, text, re.MULTILINE)
+        require(len(markers) == text.count("<!-- CAF:revision") == 1,
+                f"Tek ve geçerli kayıt revizyonu gerekli · {rel}")
+        versions.append(markers[0])
+    require(versions[0] == versions[1], "Durum ve devir revizyonları farklı")
+    require(any(line.strip() and not line.lstrip().startswith(("#", "<!--"))
+                for line in handoff.splitlines()), "Oturum devri boş")
+    counts = dict.fromkeys(("reported", "verified", "pending", "failed", "conflict"), 0)
+    seen = set()
+    for number, line in enumerate(state.splitlines(), 1):
+        if not line.strip().startswith("|"):
+            continue
+        cells = [v.strip() for v in line.strip().removeprefix("|").removesuffix("|").split("|")]
+        if cells == ["Konu", "Ortam", "Durum", "Tarih", "Kaynak", "Bulgular"] or all(
+                re.fullmatch(r":?-{3,}:?", v) for v in cells):
+            continue
+        error = f"Geçersiz kanıt satırı {number}"
+        require(len(cells) == 6 and all(cells), error)
+        topic, environment, status, day, _, _ = cells
+        require(status in counts and re.fullmatch(r"\d{4}-\d{2}-\d{2}", day), error)
+        try:
+            date.fromisoformat(day)
+        except ValueError:
+            raise ValueError(error) from None
+        key = (topic.casefold(), environment.casefold())
+        require(key not in seen, f"Aynı konu ve ortam için birden çok kayıt · satır {number}")
+        seen.add(key)
+        counts[status] += 1
+    require(seen, "Güncel durum tablosunda kanıt satırı yok")
+    check_revision(root, versions[0], records)
+    print("Kayıt biçimi ve revizyon uyumlu ·", " ".join(f"{k}={v}" for k, v in counts.items()))
+    print("İçerik, çalışma ağacı ve canlı durum ayrıca doğrulanmalıdır.")
+
+
+def project_memory(args, version):
+    target = args.target.expanduser()
+    require(not linked(target), "Sembolik bağlantı yerine proje kökünü seçin")
+    root = project_root(target)
+    require(not any(part in (".git", ".codex", ".agents", ".caf") for part in root.parts),
+            "Yönetilen dizin yerine proje kökünü seçin")
+    guide = "AGENTS.override.md" if read(root, "AGENTS.override.md") else "AGENTS.md"
+    aliases = {}
+    for name, candidates in MEMORY_ALIASES.items():
+        found = [rel for rel in candidates if read(root, rel) is not None]
+        require(len(found) <= 1, f"Birden fazla kaynak bulundu, önce uzlaştırın · {name}")
+        aliases[name] = found[0] if found else candidates[0]
+    records = {rel: read(root, rel) for rel in (*MEMORY_FILES, *aliases.values())}
+    old = read(root, guide)
+    text = (old or b"").decode("utf-8")
+    require(text.count(START.decode()) == text.count(END.decode()) <= 1
+            and (START.decode() not in text or text.index(START.decode()) < text.index(END.decode())),
+            "CAF talimat işaretleri bozuk")
+    wired = all(key in text for key in (*MEMORY_FILES[:3], "reported", "verified"))
+    if not wired:
+        require("## CAF 1.7 · Project memory" not in text, "Eksik hafıza talimatını elle uzlaştırın")
+    print(f"CAF {version} · Proje hafızası · {root}")
+    if args.check:
+        require(wired, f"Okuma sırası eksik · {guide}")
+        check_memory(root, records)
+        return
+    changes = {}
+    for rel, data in records.items():
+        if data is not None:
+            continue
+        seed = source("templates/memory/" + Path(rel).name)
+        for name, path in aliases.items():
+            seed = seed.replace("@" + Path(name).stem.lower() + "@", path)
+        changes[rel] = (None, seed.encode())
+    if not wired:
+        nl = b"\r\n" if old and b"\r\n" in old else b"\n"
+        extra = source("templates/memory/GUIDE.md").encode().replace(b"\n", nl)
+        changes[guide] = (old, (old + 2 * nl if old else b"") + extra)
+        if old is not None:
+            check_backup(root)
+    if not changes:
+        print("Değişiklik yok.")
+        return
+    for rel, (before, _) in changes.items():
+        print("+" if before is None else "~", rel)
+    if args.apply:
+        apply(root, changes)
+        print("Yazılan dosyalar doğrulandı. Kanıtları ve devri inceleyip --check çalıştırın.")
+    else:
+        print("Önizleme tamamlandı. Yazmak için --apply ekleyin.")
+
+
+def project_root(target):
+    root = target.expanduser().resolve(strict=True)
     require(root.is_dir() and root != root.parent and root not in (ROOT, Path.home().resolve())
             and root.name not in (".codex", ".agents", ".git", ".caf")
             and ROOT not in root.parents and root not in ROOT.parents, "Ayrı bir proje dizini seçin")
+    return root
+
+
+def distribute(args, version):
+    root = project_root(args.target)
     raw = read(root, STATE)
     previous = None
     if args.command == "sync":
@@ -520,6 +691,12 @@ def main():
     mode = personal.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true", help="Değişiklikleri uygula")
     mode.add_argument("--dry-run", action="store_true", help="Yalnızca göster (varsayılan)")
+    memory = commands.add_parser("memory", help="Proje hafızasını önizle, oluştur veya denetle")
+    memory.add_argument("target", type=Path, help="Mevcut proje kökü")
+    mode = memory.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true", help="Eksikleri ekle, mevcut kayıtları koru")
+    mode.add_argument("--dry-run", action="store_true", help="Yalnızca göster (varsayılan)")
+    mode.add_argument("--check", action="store_true", help="Kayıt biçimini ve revizyonu denetle")
     for op in ("install", "sync"):
         cmd = commands.add_parser(op)
         cmd.add_argument("target", type=Path, help="Mevcut proje kökü")
@@ -535,8 +712,10 @@ def main():
                 subprocess.run(["sh", "-n", script], check=True)
         print(f"CAF {version} · {len(ROLES)} ajan, {len(WORKFLOWS)} beceri, "
               f"{len(PROFILES)} profil ve senaryolar doğrulandı.", flush=True)
-        for test in ("test_caf.py", "test_update.py", "test_outcomes.py"):
+        for test in ("test_caf.py", "test_update.py", "test_outcomes.py", "test_memory.py"):
             subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", ROOT / "tests" / test], check=True)
+    elif args.command == "memory":
+        project_memory(args, version)
     elif args.command == "global":
         home = Path.home().resolve()
         require(Path(os.environ.get("CODEX_HOME") or home / ".codex").resolve() == home / ".codex",
@@ -550,5 +729,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError) as exc:
         sys.exit(f"CAF işlemi durdu. {exc}")

@@ -1,5 +1,13 @@
 # Sürüm geçmişi
 
+## 1.7.0 · 26 Aralık 2026
+
+- [Proje hafızası](docs/Proje-Hafizasi.md) başlangıç sırasını, kararları, ortam bazında gözlemleri ve oturum devrini birleştirir. Kullanıcı düzeltmeleri kaynağıyla korunur.
+- `memory` komutu kurulumdan bağımsız önizleme, eksikleri ekleme ve kayıt kontrolü sağlar. Mevcut profil ve kurucu manifesti değişmez.
+- Dokuz beceride açık çağrı için görev paylaşımı ve Türkçe menü başlıkları tanımlandı. Örtük eşleşmede veya kullanıcı istemediğinde görev paylaşımı yapılmaz.
+- Git geçmişini sınayan test kendi geçici kayıtlarını oluşturur. Güncelleyicinin yalnız HTTPS kuralı korunur.
+- 1.6.1 yönlendirme kayıtları özgün girdileriyle denetlenir. Yeni model performansı için ayrı ölçüm gerekir.
+
 ## 1.6.1 · 21 Aralık 2026
 
 - Kişisel ve proje talimatları, `$caf-feature` yazılmadığında da dokuz ajanın tam adını ve sorumluluğunu verir. Mimari inceleme, ortak kod entegrasyonu ve dağıtım incelemesi için yanlış ad türetilmesi düzeltildi.

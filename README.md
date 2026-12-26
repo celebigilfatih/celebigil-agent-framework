@@ -1,12 +1,29 @@
 # Celebigil Agent Framework
 
-**CAF 1.6.1** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
+**CAF 1.7.0** projeler arasında ortak geliştirme kurallarını, Codex ajanlarını ve tekrar kullanılan iş akışlarını taşır. Her görevde hedefi, korunacak davranışı ve başarı ölçütünü yazmanız yeterli.
 
 > $caf-ui-polish Medya kartlarındaki başlıkları hizala. PIDS bileşenlerini ve filtre davranışını koru. 375 ve 1440 piksel genişlikte uzun başlıklarla kontrol et.
+
+Menüden bir CAF becerisi seçip görevi gönderdiğinizde ana ajan ilgili uzmanları çağırır. Bu örnekte `caf_design` ölçütleri belirler, `caf_frontend` düzenler ve `caf_qa` sonucu kontrol eder. Tek başına çalışmasını istiyorsanız “Alt ajan kullanma” yazın. [Görev dağılımı ve sınırlar](docs/CAF-Kullanim-Rehberi.md#uzman-ajanlarla-işi-paylaşmak)
 
 Günlük kullanım için [etkileşimli HTML rehberini](docs/CAF-Kullanim-Rehberi.html) indirip tarayıcıda açın veya [Markdown sürümünü](docs/CAF-Kullanim-Rehberi.md) okuyun.
 
 Yeni bilgisayarda [GitHub üzerinden kurulum mesajını](docs/GitHub-Kurulum-Promptu.md) Codex’e gönderin.
+
+## Proje hafızası · CAF 1.7.0
+
+[GitHub kurulum rehberi](docs/GitHub-Kurulum-Promptu.md) kişisel kurulumu açıklar. Otomatik güncelleme yalnızca kişisel CAF dosyalarını günceller. Mevcut projeler için hafıza komutunu ayrıca çalıştırın.
+
+CDSK'daki proje başlangıç ve oturum devri düzeni, CAF'ın kanıt kurallarıyla birlikte çalışır. Önce proje ilkelerini ve kararları, sonra ortama göre güncel kayıtları ve son devri inceleyin. Geçmiş bir demo denemesi, başka ortamdaki bir veri aktarımının sonucunu göstermez.
+
+Mevcut projeye yalnız hafıza eklemek için CAF kaynak dizininde Python 3.11 veya daha yeni bir sürüm kullanın. [Komutlar, kanıt biçimi ve geri dönüş](docs/Proje-Hafizasi.md)
+
+```sh
+python3.14 -I -B scripts/caf.py memory /proje/yolu --dry-run
+python3.14 -I -B scripts/caf.py memory /proje/yolu --apply
+# Güncel durumu ve devir notunu eldeki kanıtlarla doldurduktan sonra çalıştırın.
+python3.14 -I -B scripts/caf.py memory /proje/yolu --check
+```
 
 ## Bir görev ne zaman tamamlanır?
 
@@ -146,7 +163,7 @@ Yeni CAF sürümünü aldıktan sonra `./scripts/sync.sh "$hedef"` ile planı in
 
 ## Uzman ajanlar
 
-CAF 1.6.1 dokuz ajan içerir. Yeni roller için güncel kaynakla kurulan güvenilir bir projede yeni Codex oturumu açın.
+CAF 1.7.0 dokuz ajan içerir. Yeni roller için güncel kaynakla kurulan güvenilir bir projede yeni Codex oturumu açın.
 
 | Ajan | Sorumluluk |
 | --- | --- |

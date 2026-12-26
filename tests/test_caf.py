@@ -311,6 +311,36 @@ class Distribution(unittest.TestCase):
                 with patch.object(caf, "source", corrupt), self.assertRaises(ValueError):
                     caf.validate()
 
+    def test_skill_menu_rejects_wrong_command_or_translation(self):
+        original = caf.source
+        path = f"{caf.SKILLS}/caf-ui-polish/agents/openai.yaml"
+        for title in ("CAF · Görsel iyileştirme", "$caf-ui-audit · Görsel iyileştirme",
+                      "$caf-ui-polish", "$caf-ui-polish · Hata giderme"):
+            lines = original(path).splitlines()
+            lines[1] = f'  display_name: "{title}"'
+            with self.subTest(title=title), patch.object(
+                caf, "source", lambda rel: "\n".join(lines) if rel == path else original(rel)
+            ), self.assertRaisesRegex(ValueError, "menü adı geçersiz caf-ui-polish"):
+                caf.validate()
+
+    def test_automatic_delegation_rejects_missing_guards_and_wrong_agents(self):
+        original = caf.source
+        base = f"{caf.SKILLS}/caf-ui-polish"
+        for file, term, replacement in (
+            ("SKILL.md", "parent must spawn", "parent may suggest"),
+            ("SKILL.md", "user opt-outs", ""),
+            ("SKILL.md", "Subagents must not delegate further.", ""),
+            ("SKILL.md", "caf_frontend", "caf_backend"),
+            ("SKILL.md", "caf_qa", "caf_tester"),
+            ("agents/openai.yaml", "Gerekli CAF alt ajanlarını çalıştır.", ""),
+        ):
+            path = f"{base}/{file}"
+            changed = original(path).replace(term, replacement)
+            with self.subTest(term=term), patch.object(
+                caf, "source", lambda rel: changed if rel == path else original(rel)
+            ), self.assertRaisesRegex(ValueError, "caf-ui-polish"):
+                caf.validate()
+
     def test_incomplete_delivery_rules_rejected(self):
         source = caf.source
         standard = "standards/testing.md"
@@ -355,6 +385,26 @@ class GlobalInstallation(unittest.TestCase):
                                 env=env, text=True, capture_output=True)
         self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
         return result.stdout
+
+    def test_skill_menu_disabled_paths_are_scoped(self):
+        config = self.cfg.read_bytes()
+        skill = Path(caf.SKILLS) / "caf-debug/SKILL.md"
+        for selector in (f'path = {json.dumps(str(self.home / skill))}', 'name = "caf-debug"'):
+            self.cfg.write_bytes(config + f'[[skills.config]]\n{selector}\nenabled = false\n'.encode())
+            self.run_global("--apply", ok=False)
+            self.assertFalse(self.state.exists())
+            self.assertFalse((self.home / skill).exists())
+
+        other = self.home / "repo" / skill
+        other.parent.mkdir(parents=True)
+        other.write_bytes(b"project copy")
+        scoped = config + f'[[skills.config]]\npath = {json.dumps(str(other))}\nenabled = false\n'.encode()
+        self.cfg.write_bytes(scoped)
+        self.run_global("--apply")
+        self.assertEqual((self.home / skill).read_bytes(), (ROOT / skill).read_bytes())
+        self.assertEqual(other.read_bytes(), b"project copy")
+        self.assertEqual(self.cfg.read_bytes(), scoped)
+        self.assertIn("Değişiklik yok", self.run_global("--dry-run"))
 
     def test_global_roundtrip(self):
         config = self.cfg.read_bytes()

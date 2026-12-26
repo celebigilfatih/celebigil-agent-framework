@@ -1,0 +1,11 @@
+{
+  "caf-debug": "Hata giderme",
+  "caf-feature": "Özellik geliştirme",
+  "caf-init": "Proje başlangıcı",
+  "caf-release-review": "Yayın öncesi inceleme",
+  "caf-security": "Güvenlik incelemesi",
+  "caf-ui-audit": "Arayüz incelemesi",
+  "caf-ui-polish": "Görsel iyileştirme",
+  "caf-ui-redesign": "Arayüzü yeniden tasarla",
+  "caf-update": "Kişisel güncelleme"
+}

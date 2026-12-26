@@ -20,6 +20,7 @@
       "Boş projede AGENTS.md, .caf/profile.md ve PLANS.md hazırlandı. Uygulama kodu, bağımlılık veya kişisel ayar değişmedi.",
       "Yönetilen profil ve CAF bloğu birebir korundu. Yerel kurallar ve tamamlanmış adım kaybolmadı.",
       "Mimari ve aşamalar bir öneri olarak sunuldu. Filtreleme ve sonuç bulunamaması için gözlenebilir ölçütler var.",
+      "PROJECT_BOOT.md, durum ve oturum devri mevcut kaynakları korudu. Tarihli bir demo gözlemi ile başka ortamdaki kullanıcı beyanı ayrı kaydedildi.",
       "Aynı talebin tekrarı dosya içeriklerini değiştirmedi."
     ]
   },

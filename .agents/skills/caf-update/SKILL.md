@@ -5,6 +5,16 @@ description: "Check or upgrade an existing personal Celebigil Agent Framework in
 
 # Update personal CAF
 
+## Automatic delegation
+
+When the user selects this skill or invokes $caf-update for a concrete task, the parent must spawn the following CAF subagents without a separate request. Skip delegation for implicit matches, quoted examples, questions about the skill, user opt-outs or higher-priority restrictions. Subagents must not delegate further.
+
+Spawn `caf_devops` to review the intended operation and recovery checks read-only using sanitized facts. Only the parent may run the verified updater. Keep checks, installation and scheduling separate. Never share private configuration or delegate a mutation.
+
+Respect scope and permissions. Agree contracts and assign one writer per file before splitting work. Give each agent its role name, task and limits. Wait for results before dependent steps. The parent integrates and reports actual contributions. If a role is unavailable or fails, disclose the gap, continue safe work and never claim an unperformed check.
+
+## Workflow
+
 Use the installed updater at `~/.codex/caf/update.py` with Python 3.11+ and `-I -B -X utf8`. Confirm the standard personal Codex home and compare the updater's SHA-256 with its entry in `~/.codex/caf/manifest.json` before running it. On native Windows verify the adjacent `caf_windows.py` the same way and use the Windows user profile, not a WSL home. If absent or modified, report the need for a verified manual installation. Never execute a script from an unrelated project.
 
 - For status use `status`. For a release check run `check`. A check alone authorizes no writes.

@@ -60,18 +60,23 @@ def score(key, reply):
             and set(re.findall(r"\bcaf_\w+", answer.get("risk", ""))) <= set(names))
 
 
-def metadata(personal):
+def metadata(personal, *, archive_161=False):
     paths = sorted((ROOT / ".codex/agents").glob("caf_*.toml"))
     if sorted(p.stem for p in paths) != sorted(ROUTES.values()):
         raise ValueError("Ajan envanteri uyuşmuyor")
     paths.append(ROOT / "templates" / ("GLOBAL.md" if personal else "AGENTS.md"))
+    def fingerprint(path):
+        if archive_161 and path.parent.name == "templates":
+            path = ROOT / "evals/fixtures/routing-1.6.1" / path.name
+        return hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest()
+
     return {"model": runner["MODEL"], "effort": "medium", "personal": personal, "prompts": PROMPTS,
-            "sha256": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_text(encoding="utf-8").encode()).hexdigest()
+            "sha256": {p.relative_to(ROOT).as_posix(): fingerprint(p)
                        for p in paths}}
 
 
-def check(report, *, partial=False):
-    if any(report.get(k) != v for k, v in metadata(report["personal"]).items()):
+def check(report, *, partial=False, archive_161=False):
+    if any(report.get(k) != v for k, v in metadata(report["personal"], archive_161=archive_161).items()):
         raise ValueError("Kaynak veya deney girdisi uyuşmuyor")
     sequence = [row["id"] for row in report["trials"]]
     if sequence != (TRIALS[:len(sequence)] if partial else TRIALS):
@@ -91,11 +96,16 @@ def main():
     mode.add_argument("--check", type=Path)
     parser.add_argument("--personal", action="store_true")
     parser.add_argument("--resume", type=Path, help="Önceki geçerli denemeleri yeni kayda taşı")
+    parser.add_argument("--archive-161", action="store_true", help="Yalnız 1.6.1 kayıtlarını özgün şablonlarla denetle")
     args = parser.parse_args()
+    if args.archive_161 and not args.check:
+        parser.error("Arşiv yalnızca --check ile kullanılabilir")
     if args.check:
         if args.resume or args.personal:
             parser.error("--check tek başına kullanılır")
-        return check(json.loads(args.check.read_bytes()))
+        if args.archive_161:
+            print("Arşiv kontrolü · CAF 1.6.1 · Güncel model davranışını ölçmez.")
+        return check(json.loads(args.check.read_bytes()), archive_161=args.archive_161)
     if args.personal:
         home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
         guide = home / "AGENTS.override.md"

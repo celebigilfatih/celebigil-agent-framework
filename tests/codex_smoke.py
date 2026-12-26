@@ -21,6 +21,9 @@ def check_delivery_prompt(prompt, standard):
                      for item in message.get("content", []) if isinstance(item, dict))
     check((ROOT / "templates" / template).read_text(encoding="utf-8").strip() in text,
           "Dokuz ajanı içeren varsayılan yönlendirme metni eksik")
+    check(all(name in text for name in ("PROJECT_BOOT.md", ".caf/current-state.md",
+                                         ".caf/session-handoff.md", "reported", "verified")),
+          "Proje hafızası kuralları eksik")
     check("Ground the reason in observed facts" in prompt and
           "exact uppercase status alone on the last line" in prompt, "Gerekçe veya son satır kuralı eksik")
     check(standard in prompt and all(status in prompt for status in (
@@ -69,10 +72,13 @@ with tempfile.TemporaryDirectory() as tmp:
         agent.write_text("invalid")
     diagnostics = parse()
     check(all(a.name in diagnostics for a in agents), "CLI tüm deneme hatalarını bildirmedi")
+    for agent in agents:
+        agent.write_bytes((ROOT / ".codex/agents" / agent.name).read_bytes())
     print("Örnek ayar ve dokuz ajan kabul edildi. Dokuz bozuk deneme kopyası da saptandı.")
 
 
     # A different directory without project-scoped CAF files must see the user layer.
+    pilot = project
     project = base / "empty"
     project.mkdir()
     subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", ROOT / "scripts/caf.py", "global", "--apply"], stdout=subprocess.DEVNULL,
@@ -85,6 +91,21 @@ with tempfile.TemporaryDirectory() as tmp:
     agents = list((home / "agents").glob("*.toml"))
     logs = parse()
     check(len(agents) == 9 and not any(a.name in logs for a in agents), "Kişisel ajan hatası")
+
+    # Both layers are now installed. Disable only the pilot's duplicate paths.
+    project = pilot
+    prompt = codex("debug", "prompt-input").stdout
+    personal = [base / ".agents/skills" / s.name / "SKILL.md" for s in skills]
+    copies = [s / "SKILL.md" for s in skills]
+    check(all(discovered(p) for p in personal + copies), "İki beceri kapsamı birlikte bulunamadı")
+    with (home / "config.toml").open("a", encoding="utf-8") as config:
+        for path in copies:
+            config.write(f'\n[[skills.config]]\npath = {json.dumps(str(path))}\nenabled = false\n')
+    prompt = codex("debug", "prompt-input").stdout
+    check(all(discovered(p) for p in personal) and not any(discovered(p) for p in copies),
+          "Yinelenen proje becerileri ayrı tutulamadı")
+    print("Dokuz becerinin yalnızca kişisel kopyaları Codex bağlamında kaldı.")
+    project = base / "empty"
     for agent in agents:
         agent.write_text("invalid")
     diagnostics = parse()

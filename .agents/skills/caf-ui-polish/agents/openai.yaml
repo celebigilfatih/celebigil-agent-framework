@@ -1,4 +1,4 @@
 interface:
-  display_name: "CAF · Görsel iyileştirme"
+  display_name: "$caf-ui-polish · Görsel iyileştirme"
   short_description: "Mevcut tasarımı koruyarak görsel detayları düzelt"
-  default_prompt: "$caf-ui-polish Tasarım dilini koruyarak boşlukları ve hizalamayı düzelt, dar ekranda kontrol et."
+  default_prompt: "$caf-ui-polish Tasarım dilini koruyarak boşlukları ve hizalamayı düzelt, dar ekranda kontrol et. Gerekli CAF alt ajanlarını çalıştır."

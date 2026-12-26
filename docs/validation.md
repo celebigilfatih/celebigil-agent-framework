@@ -1,3 +1,58 @@
+# CAF 1.7.0 · Proje hafızası
+
+26 Aralık 2026 · Yerel sürüm adayı · macOS · Python 3.14 · Codex CLI 0.147.0
+
+`./scripts/validate.sh` ile 34 dağıtım, 19 güncelleme, 8 değerlendirme ve 7 hafıza testi geçti. [Hafıza testleri](../tests/test_memory.py) komut satırını geçici hedeflerde çalıştırır.
+
+| Kontrol | Beklenen ve gözlenen sonuç |
+| --- | --- |
+| Önizleme, eski belgeler ve tekrar | Önizleme yazmadı. Etkin override, yerel profil ve eski belgeler korundu. İkinci uygulamada içerik değişmedi. |
+| Kurulum ve eşitleme | Hafıza eklemek yönetilen blok ve profil özetlerini değiştirmedi. Profil değişiminde yerel devir korundu. |
+| Kanıt tablosu | Farklı ortamlardaki beyan ve gözlem ayrı sayıldı. Eksik kaynak, hatalı tarih, bilinmeyen kod, mükerrer satır ve devirle farklı sürüm reddedildi. |
+| Hedef sınırları | Bağlantılı dizin, birden çok değişiklik günlüğü ve bozuk kurucu işareti yazmadan reddedildi. |
+| Git | Geçerli temel sürüm kabul edildi. Bilinmeyen kimlik, geçerli Git geçmişinde sürümsüz kayıt ve proje değişikliğinden önceki revizyon reddedildi. |
+| Codex bağlamı | `tests/codex_smoke.py` geçici proje ve kişisel kapsamda talimatları, iki katmandaki becerileri ve ajan keşfini doğruladı. |
+| Entegrasyon | Kayıtlı üç uzman örneği kaynaklarla eşleşti. `evals/fixtures/language/verify.py` yerel HTTP, kullanıcı etkisi, kalıcılık ve geri yükleme kontrollerini T1–T5 aralığında geçti. |
+
+Yayın provasında yalnız HTTPS aktarımına izin veren güncelleyici, testin yerel Git kopyasını reddetti. Test artık boş bir geçici dizinde iki sentetik kayıt oluşturur. Sığ kaynak kopyasında da eski revizyonu denetler. Güncelleme izinleri değişmedi.
+
+İlk turda güncel talimatlarla 1.6.1 yönlendirme kaydı uyuşmadı. Yeni kontrol, eski kanıtı güncel kaynakla reddeder ve yalnız [arşiv seçeneğiyle](../evals/README.md) özgün şablonlara karşı puanlar. Bu sürümde model çağrısı yapılmadı. Windows ve Linux çalıştırılmadı. Yapısal kontroller, gelecekteki tüm model yanıtlarının kurala uyduğunu kanıtlamaz.
+
+# Otomatik görev paylaşımı
+
+21 Aralık 2026 · macOS · Masaüstü uygulamasıyla gelen Codex CLI 0.179.0-alpha.5.1
+
+Kişisel kurulumdaki dokuz beceri için [A1–A11](../evals/README.md#otomatik-görevlendirme) geçici dizinlerde ayrı canlı oturumlarda çalıştırıldı. İstemlerde ajan adları yoktu. Toplam 15 başarılı `spawn_agent` olayı gözlendi. Etkinlik ve dosya sonuçları ayrıca kontrol edildi. Bu CLI sürümünde olay çıktısı rol adını ayrı vermediği için adlar modelin katkı açıklamalarına dayanıyor.
+
+| Deneme | Gözlem |
+| --- | --- |
+| A1–A2 | Kısa komut ve menü istemi üçer çağrı başlattı. Her ikisinde de yalnızca ikinci başlığın 7px kuralı kaldırıldı. A2 yanıtı sırayla `caf_design`, `caf_frontend`, `caf_qa` bildirdi. |
+| A3–A4 | Arayüz incelemesi bir çağrı yaptı ve `caf_design` bildirdi. “Alt ajan kullanma” ile sıfır çağrı görüldü. Dosyalar aynı kaldı. |
+| A5–A8 | Başlangıç, güncelleme ön koşulu, tasarım önerisi ve özellik planı birer çağrı yaptı. Sırasıyla `caf_architect`, `caf_devops`, `caf_design` ve `caf_architect` bildirildi. Hedef dosyalar değişmedi. |
+| A9–A11 | Hata tanısı ve güvenlik incelemesi birer çağrı yaptı. Yayın incelemesi iki çağrı yaptı. Bildirilen roller `caf_qa`, `caf_security` ve son deneyde `caf_devops` ile `caf_qa` idi. Hedef dosyalar değişmedi. |
+
+Masaüstü sürümünün `skills/list` yanıtı depoda ve boş dizinde dokuzar etkin kişisel beceri, doğru menü adları ve güncel varsayılan istemler döndürdü. Kişisel 18 dosya kaynakla aynıydı. `./scripts/global.sh --dry-run` kurulum ve yedeği doğruladı. Geri alma önizlemesi yalnızca beceri dosyalarını ve manifesti listeledi.
+
+`./scripts/validate.sh` ile 34 kurulum, 19 güncelleme ve 8 değerlendirme testi geçti. `tests/codex_smoke.py` iki kapsamdaki keşfi doğruladı. Kayıtlı üç uzman örneği ve yerel entegrasyon kontrolleri T1–T5 geçti. Bunlar canlı ajan çağrılarından ayrı kontrollerdir.
+
+**Sınırlar.** Bağımsız CLI 0.147.0 ile eski model denemelerinde aynı güvenilirlik gözlenmedi. Hazır inceleme istemi iki ajan çağırdı, kısa inceleme ve görsel düzeltme denemelerinde çağrı görülmedi. Bazı oturumlar aracın bulunmadığını bildirdi. Masaüstü menüsünde tıklama otomasyona kapalıydı. Menü istemi ve kısa komut doğrudan uygulamanın Codex motorunda sınandı. Tarayıcı görünümü, Windows ve Linux sınanmadı.
+
+# Yinelenen CAF becerileri
+
+21 Aralık 2026 · macOS · Codex CLI 0.147.0
+
+- `skills/list` yenilendiğinde bu depoda bulunan 18 kaydın 9’u etkindi. Her komutun Türkçe başlığıyla yalnızca kişisel kopyası etkindi. Boş bir klasörde 9 kaydın 9’u etkindi. `codex debug prompt-input` yeni oturumda 9 kişisel ve 0 proje becerisi yükledi.
+- `tests/codex_smoke.py` geçici iki kurulumda önce iki kopyanın keşfedildiğini, ardından yalnızca kişisel becerilerin bağlamda kaldığını doğruladı. `./scripts/validate.sh` ile 33 kurulum, 19 güncelleme ve 8 değerlendirme testi geçti. `./scripts/global.sh --dry-run` değişiklik bulmadı.
+- Masaüstü menüsü otomasyona kapalı olduğundan görünür satır sayısı ayrıca doğrulanamadı. Windows, Linux ve canlı model denemesi kapsam dışı kaldı.
+
+# Beceri menüsünde komut ve Türkçe ad
+
+21 Aralık 2026 · macOS · Codex CLI 0.147.0
+
+- `./scripts/validate.sh` dokuz başlığı [menü envanteriyle](../evals/skill-menu.json) eşleştirdi. Eski başlık, yanlış komut, eksik çeviri ve başka bir beceriye ait çeviri reddedildi.
+- `tests/codex_smoke.py` geçici proje ve kişisel kurulumda dokuzar becerinin keşfedildiğini doğruladı. Yerel Codex uygulama sunucusunda `skills/list` çağrısı `forceReload=true` ile 9 proje ve 9 kişisel kayıt için beklenen `interface.displayName` değerini ve etkin durumunu döndürdü.
+- Masaüstü uygulamasına otomasyon erişimi kapalıydı. [Pencere genişliği ve klavye seçimi](../evals/README.md#beceri-menüsü) görsel olarak doğrulanamadı. Linux ve Windows denenmedi. Model talimatları değişmedi, canlı model deneyi yapılmadı.
+
 # CAF 1.6.1 · Varsayılan ajan seçimi
 
 21 Aralık 2026 · macOS · Codex CLI 0.147.0 · gpt-5.6-luna · medium

@@ -5,9 +5,19 @@ description: "Deliver a new user-visible capability or API behavior across the r
 
 # Deliver a feature
 
-Express the main outcome and a rejected or empty input as observable examples. Locate the closest working flow, its public contract and existing tests. Identify data, access and compatibility impacts before extending it.
+## Automatic delegation
 
-Delegate only when authorized. For split work, agree on a single owner per file and the API, errors and storage invariants first. Use caf_frontend for UI and client state, caf_backend for server rules and APIs, caf_database for schema and migration artifacts. Use caf_engineering for a small vertical change or separate integration files. Consult caf_architect for compatibility and caf_design for interactions. The parent resolves conflicts and integrates. Request independent caf_qa verification, caf_security access review and caf_devops rollout review as applicable. Review assignments grant no deployment or migration permission.
+When the user selects this skill or invokes $caf-feature for a concrete task, the parent must spawn the following CAF subagents without a separate request. Skip delegation for implicit matches, quoted examples, questions about the skill, user opt-outs or higher-priority restrictions. Subagents must not delegate further.
+
+Spawn the applicable implementation agents for the requested change. Use `caf_frontend` for UI, `caf_backend` for APIs and `caf_database` for schema artifacts. For a small self-contained cross-layer change spawn `caf_engineering` alone as implementer, or assign it separate shared files. First spawn `caf_architect` for contract changes and `caf_design` for interaction design when applicable. Add `caf_security` for access or privacy changes and `caf_devops` for rollout risk. After integration spawn `caf_qa` for independent acceptance and regression checks. For planning only, spawn `caf_architect` read-only and omit implementation.
+
+Respect scope and permissions. Agree contracts and assign one writer per file before splitting work. Give each agent its role name, task and limits. Wait for results before dependent steps. The parent integrates and reports actual contributions. If a role is unavailable or fails, disclose the gap, continue safe work and never claim an unperformed check.
+
+## Workflow
+
+Read PROJECT_BOOT.md, .caf/current-state.md and .caf/session-handoff.md when present. Reconcile dated, environment-specific evidence before planning. Follow the project memory rules in the engineering standard. Update affected project-owned records after authorized changes. Preserve read-only requests.
+
+Express the main outcome and a rejected or empty input as observable examples. Locate the closest working flow, its public contract and existing tests. Identify data, access and compatibility impacts before extending it.
 
 Implement the smallest complete path from input to observable result. Reuse validation and permission checks at the authoritative layer. Handle failure without losing user state. Keep unrelated refactors separate.
 

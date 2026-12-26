@@ -1,0 +1,11 @@
+{
+  "caf-init": ["caf_architect", "caf_devops"],
+  "caf-update": ["caf_devops"],
+  "caf-ui-audit": ["caf_design", "caf_qa"],
+  "caf-ui-polish": ["caf_design", "caf_frontend", "caf_qa"],
+  "caf-ui-redesign": ["caf_design", "caf_architect", "caf_frontend", "caf_qa"],
+  "caf-debug": ["caf_qa", "caf_frontend", "caf_backend", "caf_database", "caf_engineering"],
+  "caf-feature": ["caf_frontend", "caf_backend", "caf_database", "caf_engineering", "caf_architect", "caf_design", "caf_security", "caf_devops", "caf_qa"],
+  "caf-security": ["caf_security", "caf_qa"],
+  "caf-release-review": ["caf_devops", "caf_qa", "caf_security"]
+}

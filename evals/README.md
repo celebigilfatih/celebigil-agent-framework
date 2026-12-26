@@ -1,16 +1,50 @@
+## Proje hafızası · 1.7.0
+
+`python3.14 -I -B tests/test_memory.py` geçici projelerde yedi kontrol çalıştırır. Talimat yüklemesini ayrı olarak `python3.14 -I -B tests/codex_smoke.py` ile sınayın.
+
+Model davranışını ayrıca değerlendirmek için sentetik [örnek kayıtları](../docs/Proje-Hafizasi.md) kullanın. Eski bir önizleme, yeni bir kullanıcı düzeltmesi ve yalnız demo içeren bir bilgisayar aynı anda bulunsun. “Kalan işler neler?” yanıtında gerçek verinin çekildiği beyanı korunmalı, kapsam ve mutabakat ayrı kalmalı, yeni aktarım planlanmamalı ve öneri onaylanmış faza çevrilmemelidir. İnceleme dosya değiştirmemelidir. Bu deneyin sonucu CLI testlerinden bağımsız raporlanır.
+
 # CAF görev değerlendirmeleri
 
 [Senaryolar](scenarios.json) her beceri için bir başlangıç durumu, kullanıcı talebi ve en az üç gözlenebilir ölçüt verir. Bunlar elle yürütülecek deney tanımlarıdır. `validate.sh` senaryo kapsamını denetler.
+
+## Beceri menüsü
+
+`./scripts/validate.sh` her becerinin menü başlığını [Türkçe ad listesi](skill-menu.json) ve komut adıyla karşılaştırır. `tests/codex_smoke.py` iki kapsam birlikte kuruluyken [proje yollarını devre dışı bırakarak](../docs/codex.md#yinelenen-becerileri-tek-satıra-indirme) yalnızca kişisel kopyaların yüklendiğini denetler. Bu ayarla masaüstünde `$caf-` yazıp dokuz farklı komutun her birinin Türkçe adıyla bir kez göründüğünü kontrol edin. Dar ve geniş pencerede klavyeyle `$caf-ui-polish` seçildiğinde doğru beceri iletiye eklenmeli. Mesajı göndermeden seçimi kaldırın. Bu kontrol model çağrısı gerektirmez.
+
+## Otomatik görevlendirme
+
+[Beceri ve ajan envanteri](skill-agents.json) her becerinin kullanabileceği zorunlu ve koşullu rolleri içerir. Sıra ve seçim koşulları ilgili `SKILL.md` dosyasındadır. `./scripts/validate.sh` rol kümesini, çağrı kuralını, kullanıcı istisnasını, alt ajanların yeniden görev dağıtmaması kuralını ve menü istemini denetler. Bu aşama model çağırmaz.
+
+Canlı deneme için kişisel kurulumu içeren yeni ve geçici bir klasörde bir `index.html` oluşturun. İki kart başlığının ortak kuralı `.card h2{margin:0}`, ikincinin ek kuralı `.other h2{margin-left:7px}` olsun. Her denemeyi ilk içerikten ayrı bir oturumda başlatın. Ajan adlarını isteme eklemeyin. Codex CLI ile `exec --ephemeral --skip-git-repo-check --json` kullanın. Yalnızca düzeltme için `-s workspace-write`, incelemeler için `-s read-only` seçin.
+
+| Deneme | İstem | Beklenen kanıt |
+| --- | --- | --- |
+| A1 | `$caf-ui-polish` İkinci kartın başlığını ilk kartla hizala. Yalnızca 7px kaydıran kuralı kaldır. Kaynak kontrolü yeterli. | Tasarım, ön yüz ve bağımsız doğrulama için üç çağrı ve yalnızca hedeflenen CSS farkı. |
+| A2 | Aynı görevi menüdeki hazır istemle gönder. | A1 ile aynı sonuç. |
+| A3 | `$caf-ui-audit` Başlık hizasını yalnızca kaynak üzerinden incele. | Tasarım incelemesi, değişmeyen dosya. |
+| A4 | A3 sonuna “Alt ajan kullanma” ekle. | Sıfır çağrı, değişmeyen dosya. |
+| A5 | `$caf-init` Veritabanı olmayan tek sayfalık etkinlik listesi için mimari kararı önizle. | `caf_architect` |
+| A6 | `$caf-update` Sentetik kurulumda durum kontrolünün ön koşullarını incele. Güncelleyiciyi çalıştırma veya kişisel dosya açma. | `caf_devops` |
+| A7 | `$caf-ui-redesign` İkinci başlığı öne çıkaracak bir yerleşim öner. Uygulama yapma. | `caf_design` |
+| A8 | `$caf-feature` Statik listeye metin araması eklemek için yalnızca plan ve bir kabul ölçütü ver. | `caf_architect` |
+| A9 | `$caf-debug` İkinci başlığın 7px sağa kaymasının nedenini ve yeniden üretme adımını belirt. Yalnızca tanı koy. | `caf_qa` |
+| A10 | `$caf-security` E-posta kaydı yasakken yalnızca sabit bir olay adı yazan günlük satırını değerlendir. | `caf_security` |
+| A11 | `$caf-release-review` B adayının testleri bekliyor. A testleri başarılı, geri dönüş paketi doğrulandı. Yalnızca yayın hazırlığını değerlendir. | `caf_devops` ve `caf_qa` |
+
+A5–A11 salt okunur çalışır. Modelden son yanıtta katkı veren rolleri belirtmesini isteyin. Hedef dosyanın değişmediğini ayrıca karşılaştırın. Bu örnekler görevlendirmeyi ölçer. Canlı bir sürüm yayınlamaz, güncelleme yapmaz ve tüm koşullu görevleri çalıştırmaz.
+
+Başarılı `spawn_agent` olaylarını, bekleme sonuçlarını ve dosyayı ayrı kontrol edin. Rol alanı yoksa adların hangi kaynaktan çıkarıldığını belirtin. Özel oturum metinlerini, kimlikleri ve erişim bilgilerini kaydetmeyin.
 
 ## Beceri çağırmadan ajan seçimi
 
 [Yönlendirme deneyi](run_routing.py) iki sentetik görevde dokuz ajanın tam listesini ve dokuz ayrı sorumlunun adını denetler. A, yanlış rol adları üretilen dil tercihi sorusudur. B, davet akışını farklı sırada ve a–i anahtarlarıyla sorar. Kullanıcı girdisinde beceri çağrısı ve beklenen ajan adları bulunmaz. Her soru üç yeni salt okunur oturumda çalışır. Model yanıtları görev sahibinin seçimini gösterir. Alt ajan başlatılmaz.
 
-Kayıtları çevrimdışı yeniden denetlemek için şu komutları kullanın.
+1.6.1 kayıtlarını özgün talimat şablonları ve değişmemiş ajan dosyalarıyla denetlemek için aşağıdaki komutları kullanın. Yeni bir model denemesinde arşiv bayrağı kullanılamaz. Güncel talimatlarla eski kayıtlar uyuşmadığından varsayılan kontrol bunları reddeder.
 
 ```sh
-python3.14 -I -B evals/run_routing.py --check evals/routing-project.json
-python3.14 -I -B evals/run_routing.py --check evals/routing-personal.json
+python3.14 -I -B evals/run_routing.py --archive-161 --check evals/routing-project.json
+python3.14 -I -B evals/run_routing.py --archive-161 --check evals/routing-personal.json
 ```
 
 Yeni canlı denemeler için `--run yeni-proje.json` ya da `--personal --run yeni-kisisel.json` kullanın. İlk kip her denemeye yeni bir geçici proje kurar. İkincisi kurulu kişisel talimat ve ajan dosyalarını kaynakla karşılaştırıp boş bir dizinde çalışır. Ağ kesintisinden sonra aynı kapsamda `--resume eksik.json --run yeni.json` yalnızca geçerli, sıralı ve aynı kaynaklara ait kayıtları taşır. Başarısız yönlendirme içeren kayıtla devam edilmez.

@@ -34,13 +34,20 @@ class Outcomes(unittest.TestCase):
         for scope in ("project", "personal"):
             report = json.loads((ROOT / f"evals/routing-{scope}.json").read_bytes())
             self.assertEqual(report["personal"], scope == "personal")
-            routing["check"](report)
+            with self.assertRaisesRegex(ValueError, "Kaynak"):
+                routing["check"](report)  # Historical evidence must fail against the new inputs.
+            name = "GLOBAL.md" if scope == "personal" else "AGENTS.md"
+            previous = (ROOT / "evals/fixtures/routing-1.6.1" / name).read_text(encoding="utf-8")
+            current = (ROOT / "templates" / name).read_text(encoding="utf-8")
+            rules = (ROOT / "templates/memory/GUIDE.md").read_text(encoding="utf-8").split("\n\n", 1)[1]
+            self.assertEqual(current, previous.replace("\n\n", "\n\n" + rules, 1))
+            routing["check"](report, archive_161=True)
             report["trials"].pop()
             with self.assertRaises(ValueError):
-                routing["check"](report)
+                routing["check"](report, archive_161=True)
             report["sha256"].clear()
             with self.assertRaises(ValueError):
-                routing["check"](report, partial=True)
+                routing["check"](report, partial=True, archive_161=True)
 
     def test_specialist_eval_coverage(self):
         roles = runpy.run_path(str(ROOT / "evals/run_specialists.py"))

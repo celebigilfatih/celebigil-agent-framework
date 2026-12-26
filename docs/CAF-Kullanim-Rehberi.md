@@ -1,6 +1,10 @@
 # CAF kullanım rehberi
 
-**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber dokuz ajanlı CAF 1.6.1 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
+**Çalışacağın projeyi Codex’te aç ve yeni bir sohbet başlat.** Bu rehber dokuz ajanlı CAF 1.7.0 içindir. Kişisel kurulumu tamamladıysan her görev için CAF deposunu açmana veya kurulum komutu çalıştırmana gerek yok.
+
+### Önceki çalışmaya devam etmek
+
+[Proje hafızasını](Proje-Hafizasi.md) eklediysen önce `PROJECT_BOOT.md` dosyasındaki sırayı izle. Bir durumu sorarken “Hangi ortamda, ne zaman ve hangi kanıtla doğrulandı?” diye belirtmen yeterli. Kayıtlar projeyle birlikte taşınır. Salt okunur bir inceleme dosyalara yazmaz.
 
 ### Yeni projeyi başlatmak
 
@@ -20,7 +24,7 @@ Pozitif OS üzerinde çalıştığını düşün. Kod değişmeden önce sorunu 
 
 > [Ekran veya modül] içinde [hedef] istiyorum. [Korunacak davranış] aynı kalsın. [Örnek durum] ile doğrula. [İnceleme, plan veya çalışan değişiklik] teslim et.
 
-Beceri adını yazmadan da Türkçe görev verebilirsin.
+Menüde `$caf-` yazınca komut ile Türkçe ad yan yana görünür. Örneğin `$caf-ui-polish · Görsel iyileştirme`. Aynı beceri iki kez görünüyorsa **Proje** bu projedeki kopyayı, **Yerel dosya** kişisel kurulumunu gösterir. Beceri adını yazmadan da Türkçe görev verebilirsin.
 
 Önce gözlenen sonuçları ve eksik kanıtları açıkla. Son satıra yalnızca bir görev durumunu büyük harflerle ve biçimlendirmeden yaz. Tam teslim ve başarılı test kanıtları için COMPLETED AND VERIFIED, uygulaması bitmiş ancak gerekli test kanıtı eksik işler için IMPLEMENTED BUT UNVERIFIED kullanılır. Eksik işlev veya gözlenen hata varsa PARTIALLY COMPLETED, bir engel yüzünden hiçbir çıktı üretilemediyse BLOCKED seçilir. Her kabul ölçütünün test adımını ve gözlenen sonucunu kontrol et.
 
@@ -106,7 +110,21 @@ Otomatik kontrolü açmak için “$caf-update Otomatik güncellemeyi etkinleşt
 
 ## Uzman ajanlarla işi paylaşmak
 
-**Beceri** görevin nasıl ele alınacağını tarif eder. **Ajan** sınırlarını belirlediğin bir işi üstlenir. Örneğin `$caf-debug` hata araştırma yöntemini seçer. `caf_qa` ise düzeltmenin işe yarayıp yaramadığını bağımsız olarak kontrol edebilir.
+Beceriyi menüden seçip somut görevi gönder veya komutu mesajının başına yaz. Ajan adlarını yazman gerekmez. Ana ajan görevi bölüştürür, sonuçları bekler ve kimin ne yaptığını bildirir. Aşağıdaki sıra görevin kapsamına göre daralabilir.
+
+| Beceri | Görev dağılımı |
+| --- | --- |
+| `$caf-init` | `caf_architect` mimariyi değerlendirir. Dağıtım kısıtları varsa `caf_devops` katılır. Belgeleri ana ajan hazırlar. |
+| `$caf-update` | `caf_devops` işlem ve geri dönüş koşullarını inceler. Doğrulanmış güncelleyiciyi yalnızca ana ajan çalıştırır. |
+| `$caf-ui-audit` | `caf_design` arayüzü inceler. Çalıştırılabilir akış varsa `caf_qa` bulguları sınar. Dosyalar değişmez. |
+| `$caf-ui-polish` | `caf_design` ölçütleri belirler, `caf_frontend` uygular, `caf_qa` sonucu doğrular. |
+| `$caf-ui-redesign` | Aynı üç ajan yeni akışı tasarlar, uygular ve sınar. Sözleşme değişiyorsa önce `caf_architect` inceler. |
+| `$caf-feature` | İlgili katmanları `caf_frontend`, `caf_backend` ve `caf_database` üstlenir. Küçük bir değişikliği `caf_engineering` tek başına uygulayabilir. Risklere göre tasarım, mimari, güvenlik ve dağıtım incelemeleri eklenir. `caf_qa` birleşik sonucu sınar. |
+| `$caf-debug` | `caf_qa` hatayı yeniden üretir. Düzeltme istendiğinde ilgili katmanın uzmanı uygular, aynı QA ajanı yeniden sınar. |
+| `$caf-security` | `caf_security` yerel kanıtları inceler. Gerekirse `caf_qa` test kapsamını değerlendirir. |
+| `$caf-release-review` | `caf_devops` geri dönüşü, `caf_qa` sürüm kanıtlarını ve gerekirse `caf_security` erişim değişikliklerini inceler. Yayın yapılmaz. |
+
+“Alt ajan kullanma” yazarsan ana ajan tek başına çalışır. Beceri hakkında soru sormak, örnek komut alıntılamak veya becerinin kendiliğinden eşleşmesi bu kuralı tetiklemez. Görevlendirme mevcut izinleri genişletmez. Alt ajan aracı veya istenen rol kullanılamıyorsa ana ajan bunu bildirir.
 
 ### Hangi uzmana ne vermelisin?
 
@@ -124,7 +142,7 @@ Otomatik kontrolü açmak için “$caf-update Otomatik güncellemeyi etkinleşt
 
 > Dil tercihini katmanlara böl. caf_frontend seçim ve hata ekranını, caf_backend PUT /language isteğini ve yetki denetimini, caf_database kullanıcı ve kurum bazında tekillik kısıtını üstlensin. Önce sözleşmeyi netleştir. Her dosyaya tek sorumlu ata. caf_qa yeni oturumu, hatalı isteği ve yetkisiz erişimi bağımsız sınasın. Canlı veriye dokunma.
 
-Küçük bir düzeltmede tek mesaj yeterli olabilir. [Alt ajanlar](https://learn.chatgpt.com/docs/agent-configuration/subagents) kullanılabiliyorsa bağımsız incelemeleri açıkça iste. Aynı dosyanın düzenlenmesini tek kişiye veya ajana ver.
+[Alt ajanlar](https://learn.chatgpt.com/docs/agent-configuration/subagents) ek süre ve kullanım gerektirebilir. Aynı dosyanın düzenlenmesini tek kişiye veya ajana ver.
 
 ### Mecra örneğiyle plan, uygulama ve kontrol
 

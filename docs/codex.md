@@ -1,5 +1,11 @@
 # Codex ile uyumluluk
 
+## Açık beceri çağrısında görev paylaşımı
+
+21 Aralık 2026 tarihinde incelenen [OpenAI alt ajan kılavuzuna](https://learn.chatgpt.com/docs/agent-configuration/subagents) göre yerel Codex, etkin beceri talimatında açıkça istenen görev paylaşımını uygulayabilir. CAF her becerinin `SKILL.md` dosyasında kapsamı ve gerekli rolleri tanımlar. Menüdeki `default_prompt` da alt ajan kullanımını açıkça ister. Görev, mesaj gönderildiğinde başlar. Menüde gezinmek işlem başlatmaz.
+
+Bu davranış oturumdaki araçlara ve izinlere bağlıdır. Ana ajan, görevlendirme yapılamadığında eksik kalan incelemeyi belirtir. Bir rolün adının yanıtta geçmesi tek başına çalıştığına dair kanıt değildir. [Deneme yöntemi](../evals/README.md#otomatik-görevlendirme)
+
 CAF 1.6.1 [OpenAI özel ajan şemasındaki](https://learn.chatgpt.com/docs/agent-configuration/subagents) aynı üç zorunlu alanı kullanır. Yeni ajanlar için model, izin, güven veya eşzamanlılık ayarı eklenmez. Kurulu dizinin güvenilir olduğu yeni bir Codex oturumunda rollerin gerçekten çağrılabildiğini kontrol edin. Bir TOML dosyasının ayrıştırılması tek başına çağrı kanıtı sağlamaz.
 
 CAF 1.3.0 için 18 Aralık 2026 tarihinde [yerel beceri keşfi](https://learn.chatgpt.com/docs/build-skills) doğrulandı. `$caf-update` standart beceri yollarını kullanır. Zamanlayıcı Codex dışında, kullanıcı oturumunda çalışır. [Kurulum ve sınırlar](Otomatik-Guncelleme.md)
@@ -12,11 +18,25 @@ CAF 1.3.0 için 18 Aralık 2026 tarihinde [yerel beceri keşfi](https://learn.ch
 | --- | --- |
 | [AGENTS.md ve öncelik sırası](https://learn.chatgpt.com/docs/agent-configuration/agents-md) | Kök dizinde etkin olan dosyaya tek bir işaretli bölüm eklenir. Dolu `AGENTS.override.md` önceliklidir. Alt dizin talimatları korunur. |
 | [Alt ajanlar ve TOML şeması](https://learn.chatgpt.com/docs/agent-configuration/subagents) | Her dosyada `name`, `description`, `developer_instructions` bulunur. Model ve düşünme düzeyi sabitlenmez. İzinler ve MCP bağlantıları ana oturumdan gelir. |
-| [Beceriler ve yerel keşif](https://learn.chatgpt.com/docs/build-skills) | Her beceri `.agents/skills/caf-*/SKILL.md` içinde ad ve kapsam açıklaması taşır. Türkçe görünen ad ve örnek talep `agents/openai.yaml` içindedir. |
+| [Beceriler ve yerel keşif](https://learn.chatgpt.com/docs/build-skills) | Her becerinin adı ve kapsamı `.agents/skills/caf-*/SKILL.md` içindedir. `agents/openai.yaml` dosyasındaki `interface.display_name` komut ile Türkçe adı yan yana gösterir. Örneğin `$caf-ui-polish · Görsel iyileştirme`. |
 | [Proje yapılandırması ve güven](https://learn.chatgpt.com/docs/config-file/config-basic) | Kurulum güven ayarı eklemez. Projeyi inceleyin ve yalnızca güvendiğiniz projelerde yerel yapılandırmayı etkinleştirin. |
 | [Yapılandırma başvurusu](https://learn.chatgpt.com/docs/config-file/config-reference) | İsteğe bağlı eşzamanlılık örneği ayrı tutulur. Kullanıcı ayarlarına veya proje yapılandırmasına yazılmaz. |
 
 ## Kişisel katman
+
+### Yinelenen becerileri tek satıra indirme
+
+Codex aynı adlı proje ve kişisel becerileri ayrı ayrı keşfeder. İki kopya aynıysa ve kişisel olanı kullanmak istiyorsanız `~/.codex/config.toml` içinde her yinelenen proje kopyası için ayrı bir [dosya yolu kuralı](https://learn.chatgpt.com/docs/build-skills) kullanabilirsiniz. Önce ayar dosyasını yedekleyin. Aşağıdaki örnekte proje kökünü kendi mutlak yolunuzla değiştirin.
+
+```toml
+[[skills.config]]
+path = "/proje/koku/.agents/skills/caf-ui-polish/SKILL.md"
+enabled = false
+```
+
+`name` seçicisi aynı adlı tüm kopyaları kapsar. Tam yol yalnızca o dosyayı etkiler. Codex’i yeniden başlatın. Bu seçimle proje kopyasındaki sonraki değişiklikler kişisel kuruluma aktarılana kadar menüye yansımaz. Geri almak için eklediğiniz blokları kaldırıp Codex’i yeniden başlatın. CAF kurucusu bu ayarları kendiliğinden eklemez.
+
+### Model ve kurulum yolları
 
 [Codex modelleri](https://learn.chatgpt.com/docs/models) sayfasındaki GPT-6.3 Astra tanımlayıcısı `gpt-6.3-astra` şeklindedir. Modelin kullanılabilirliği hesaba ve istemciye bağlıdır. CAF mevcut seçime dokunmaz. Bir projede veya oturumda ayrıca seçilen model global varsayılandan farklı olabilir.
 
